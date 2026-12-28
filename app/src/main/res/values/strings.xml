@@ -1,3 +1,59 @@
 <resources>
     <string name="app_name">Treino de Violão</string>
+
+    <string name="note_c">Dó</string>
+    <string name="note_c_sharp">Dó sustenido</string>
+    <string name="note_d">Ré</string>
+    <string name="note_d_sharp">Ré sustenido</string>
+    <string name="note_e">Mi</string>
+    <string name="note_f">Fá</string>
+    <string name="note_f_sharp">Fá sustenido</string>
+    <string name="note_g">Sol</string>
+    <string name="note_g_sharp">Sol sustenido</string>
+    <string name="note_a">Lá</string>
+    <string name="note_a_sharp">Si bemol</string>
+    <string name="note_b">Si</string>
+
+    <string name="chord_major">%1$s maior</string>
+    <string name="chord_minor">%1$s menor</string>
+    <string name="chord_seventh">%1$s com sétima</string>
+
+    <string name="position_muted">corda %1$d sem tocar</string>
+    <string name="position_open">corda %1$d solta</string>
+    <string name="position_fretted">corda %1$d na casa %2$d</string>
+
+    <string name="chords_title">Acordes</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_major">Maiores</string>
+    <string name="filter_minor">Menores</string>
+    <string name="filter_seventh">Com sétima</string>
+    <string name="filter_barre">Com pestana</string>
+    <plurals name="correct_streak">
+        <item quantity="one">%1$d acerto seguido</item>
+        <item quantity="many">%1$d acertos seguidos</item>
+        <item quantity="other">%1$d acertos seguidos</item>
+    </plurals>
+
+    <string name="feedback_idle_title">Monte o acorde e toque</string>
+    <string name="feedback_idle_body">Toque todas as cordas do desenho uma vez e deixe soar.</string>
+    <string name="feedback_quiet_title">Som fraco demais</string>
+    <string name="feedback_quiet_body">Toque mais forte ou aproxime o celular do violão.</string>
+    <string name="feedback_unclear_title">Não deu para entender</string>
+    <string name="feedback_unclear_body">O som não pareceu um acorde. Toque de novo e deixe soar.</string>
+    <string name="feedback_correct_title">Isso!</string>
+    <string name="feedback_correct_body">%1$s soou certo.</string>
+    <string name="feedback_almost_title">Quase lá</string>
+    <string name="feedback_missing_note">Faltou a nota %1$s.</string>
+    <string name="feedback_extra_note">Sobrou a nota %1$s.</string>
+    <string name="feedback_check_positions">%1$s Confira: %2$s.</string>
+    <string name="feedback_wrong_title">Ainda não</string>
+    <string name="feedback_heard_chord">Soou como %1$s.</string>
+    <string name="feedback_unknown_chord">As notas não combinam com %1$s. Confira os dedos e toque de novo.</string>
+
+    <string name="start_listening">Começar a escutar</string>
+    <string name="stop_listening">Parar de escutar</string>
+    <string name="too_noisy">Muito barulho no ambiente. O resultado pode falhar.</string>
+    <string name="microphone_unavailable">Não foi possível usar o microfone. Feche outros apps que gravam som e tente de novo.</string>
+    <string name="microphone_permission_needed">O app precisa do microfone para ouvir o violão. O som é analisado na hora e não é gravado.</string>
+    <string name="open_settings">Abrir configurações</string>
 </resources>

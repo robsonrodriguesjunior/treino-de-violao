@@ -1,0 +1,173 @@
+package io.github.robsonrjunior.treinodeviolao.ui.chords
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.robsonrjunior.treinodeviolao.R
+import io.github.robsonrjunior.treinodeviolao.music.Chord
+import io.github.robsonrjunior.treinodeviolao.recognition.ChordResult
+import io.github.robsonrjunior.treinodeviolao.ui.ListeningState
+import io.github.robsonrjunior.treinodeviolao.ui.components.ChordDiagram
+import io.github.robsonrjunior.treinodeviolao.ui.components.ListeningPanel
+import io.github.robsonrjunior.treinodeviolao.ui.components.chordName
+import io.github.robsonrjunior.treinodeviolao.ui.theme.TreinoDeViolaoTheme
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ChordScreen(
+    state: ChordUiState,
+    listeningState: ListeningState,
+    onFilterSelected: (ChordFilter) -> Unit,
+    onChordSelected: (Chord) -> Unit,
+    onStartListening: () -> Unit,
+    onStopListening: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text(stringResource(R.string.chords_title)) })
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            FilterRow(state.filter, onFilterSelected)
+            ChordRow(state.visibleChords, state.selectedChord, onChordSelected)
+            SelectedChord(state)
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FeedbackCard(chord = state.selectedChord, feedback = state.feedback)
+                if (state.correctStreak > 0) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.correct_streak,
+                            state.correctStreak,
+                            state.correctStreak
+                        ),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                ListeningPanel(listeningState, onStartListening, onStopListening)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterRow(selected: ChordFilter, onSelected: (ChordFilter) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(ChordFilter.entries) { filter ->
+            FilterChip(
+                selected = filter == selected,
+                onClick = { onSelected(filter) },
+                label = { Text(stringResource(filterLabel(filter))) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChordRow(chords: List<Chord>, selected: Chord, onSelected: (Chord) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(chords, key = { it.symbol }) { chord ->
+            FilterChip(
+                selected = chord == selected,
+                onClick = { onSelected(chord) },
+                label = { Text(chord.symbol, style = MaterialTheme.typography.titleMedium) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SelectedChord(state: ChordUiState) {
+    val chord = state.selectedChord
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = chord.symbol, style = MaterialTheme.typography.displaySmall)
+        Text(
+            text = chordName(chord),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        ChordDiagram(
+            chord = chord,
+            highlightedStrings = stringsToCheck(state.feedback),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(240.dp)
+                .padding(top = 8.dp)
+        )
+    }
+}
+
+private fun stringsToCheck(feedback: ChordFeedback?): Set<Int> {
+    val result = (feedback as? ChordFeedback.Evaluated)?.result
+    val positions = when (result) {
+        is ChordResult.MissingNote -> result.positionsToCheck
+        is ChordResult.ExtraNote -> result.positionsToCheck
+        else -> emptyList()
+    }
+    return positions.map { it.stringNumber }.toSet()
+}
+
+@StringRes
+private fun filterLabel(filter: ChordFilter): Int = when (filter) {
+    ChordFilter.ALL -> R.string.filter_all
+    ChordFilter.MAJOR -> R.string.filter_major
+    ChordFilter.MINOR -> R.string.filter_minor
+    ChordFilter.SEVENTH -> R.string.filter_seventh
+    ChordFilter.BARRE -> R.string.filter_barre
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ChordScreenPreview() {
+    TreinoDeViolaoTheme {
+        ChordScreen(
+            state = ChordUiState(
+                feedback = ChordFeedback.Evaluated(ChordResult.Correct),
+                correctStreak = 3
+            ),
+            listeningState = ListeningState(isListening = true, level = 0.05f),
+            onFilterSelected = {},
+            onChordSelected = {},
+            onStartListening = {},
+            onStopListening = {}
+        )
+    }
+}
