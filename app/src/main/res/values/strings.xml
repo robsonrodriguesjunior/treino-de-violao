@@ -23,6 +23,7 @@
     <string name="position_fretted">corda %1$d na casa %2$d</string>
 
     <string name="chords_title">Acordes</string>
+    <string name="open_microphone_test">Testar microfone</string>
     <string name="filter_all">Todos</string>
     <string name="filter_major">Maiores</string>
     <string name="filter_minor">Menores</string>
@@ -56,4 +57,23 @@
     <string name="microphone_unavailable">Não foi possível usar o microfone. Feche outros apps que gravam som e tente de novo.</string>
     <string name="microphone_permission_needed">O app precisa do microfone para ouvir o violão. O som é analisado na hora e não é gravado.</string>
     <string name="open_settings">Abrir configurações</string>
+    <string name="back">Voltar</string>
+
+    <string name="microphone_test_title">Teste do microfone</string>
+    <string name="test_play_chord">Toque %1$s</string>
+    <string name="test_play_wrong">Erre de propósito: %1$s</string>
+    <string name="test_attempt">Tentativa %1$d de %2$d</string>
+    <string name="test_correct_hint">Fique em um lugar silencioso, com o celular a meio metro do violão. Espere o som acabar antes de tocar de novo.</string>
+    <string name="test_wrong_hint">Toque outro acorde ou monte este com uma corda errada. O app não deve aceitar.</string>
+    <string name="attempt_accepted">O app aceitou o acorde</string>
+    <string name="attempt_rejected">O app não aceitou o acorde</string>
+    <string name="attempt_not_counted">Não deu para entender. Esta não contou.</string>
+    <string name="undo_attempt">Desfazer última tentativa</string>
+    <string name="restart_test">Fazer o teste de novo</string>
+    <string name="test_results">Acordes reconhecidos</string>
+    <string name="test_total">Total</string>
+    <string name="test_wrongly_accepted">Erros aceitos como certos</string>
+    <string name="test_score">%1$d de %2$d</string>
+    <string name="test_passed">Passou no teste</string>
+    <string name="test_failed">Ainda não passou</string>
 </resources>
