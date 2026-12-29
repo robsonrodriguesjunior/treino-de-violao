@@ -1,0 +1,7 @@
+title: Ode à Alegria
+origin: Ludwig van Beethoven, 1824
+bpm: 80
+pattern: FOUR_FULL
+
+C G Am G
+C G Am G-C

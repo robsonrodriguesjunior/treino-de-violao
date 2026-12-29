@@ -1,0 +1,7 @@
+title: Marcha Soldado
+origin: Cantiga de roda, autor desconhecido
+bpm: 100
+pattern: MARCH
+
+G G G D
+D G D G

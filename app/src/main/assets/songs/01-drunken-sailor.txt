@@ -1,0 +1,7 @@
+title: Drunken Sailor
+origin: Canto de marinheiros, autor desconhecido
+bpm: 100
+pattern: MARCH
+
+Em Em D D
+Em Em D Em
