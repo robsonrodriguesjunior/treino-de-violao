@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import io.github.robsonrjunior.treinodeviolao.music.Chord
 import io.github.robsonrjunior.treinodeviolao.progress.ProgressRepository
 import io.github.robsonrjunior.treinodeviolao.ui.chords.ChordScreen
 import io.github.robsonrjunior.treinodeviolao.ui.chords.ChordViewModel
@@ -81,7 +82,12 @@ private fun AppContent(
         )
         Destination.SONGS -> SongDestination(
             viewModel = songViewModel,
-            onOpenChords = { destination = Destination.CHORDS }
+            onOpenChords = { destination = Destination.CHORDS },
+            onTrainChord = { chord ->
+                songViewModel.pause()
+                chordViewModel.openChord(chord)
+                destination = Destination.CHORDS
+            }
         )
         Destination.TUNER -> TunerDestination(
             viewModel = tunerViewModel,
@@ -134,15 +140,24 @@ private fun ChordDestination(
     )
 }
 
+@SuppressLint("MissingPermission")
 @Composable
-private fun SongDestination(viewModel: SongViewModel, onOpenChords: () -> Unit) {
+private fun SongDestination(
+    viewModel: SongViewModel,
+    onOpenChords: () -> Unit,
+    onTrainChord: (Chord) -> Unit
+) {
     val state by viewModel.state.collectAsState()
+    val listeningState by viewModel.listeningState.collectAsState()
+    val progress by viewModel.progress.collectAsState()
     val playback = state.playback
     if (playback == null) {
         BackHandler(onBack = onOpenChords)
         SongListScreen(
             songs = state.songs,
+            progress = progress,
             onSongSelected = viewModel::openSong,
+            onTrainChord = onTrainChord,
             bottomBar = {
                 AppNavigationBar(
                     selected = AppSection.SONGS,
@@ -155,8 +170,14 @@ private fun SongDestination(viewModel: SongViewModel, onOpenChords: () -> Unit) 
     BackHandler(onBack = viewModel::closeSong)
     SongScreen(
         state = playback,
+        listeningState = listeningState,
         actions = SongActions(
-            onPlay = viewModel::play,
+            onModeSelected = viewModel::selectMode,
+            onWatch = viewModel::watch,
+            onWait = { viewModel.waitForChords() },
+            onPlayAlong = { viewModel.playAlong() },
+            onSkipChord = viewModel::skipChord,
+            onTrainChord = onTrainChord,
             onPause = viewModel::pause,
             onReturnToStart = viewModel::returnToStart,
             onSpeedChanged = viewModel::changeSpeed,

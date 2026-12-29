@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.robsonrjunior.treinodeviolao.R
+import io.github.robsonrjunior.treinodeviolao.music.Chord
 import io.github.robsonrjunior.treinodeviolao.music.ChordLibrary
 import io.github.robsonrjunior.treinodeviolao.song.Bar
 import io.github.robsonrjunior.treinodeviolao.song.Song
@@ -50,8 +51,12 @@ import io.github.robsonrjunior.treinodeviolao.song.SongLevel
 import io.github.robsonrjunior.treinodeviolao.song.SongPosition
 import io.github.robsonrjunior.treinodeviolao.song.StrumPattern
 import io.github.robsonrjunior.treinodeviolao.song.Stroke
+import io.github.robsonrjunior.treinodeviolao.ui.ListeningState
 import io.github.robsonrjunior.treinodeviolao.ui.components.ChordDiagram
 import io.github.robsonrjunior.treinodeviolao.ui.components.KeepScreenOn
+import io.github.robsonrjunior.treinodeviolao.ui.components.LevelMeter
+import io.github.robsonrjunior.treinodeviolao.ui.components.MicrophoneStatus
+import io.github.robsonrjunior.treinodeviolao.ui.components.rememberMicrophonePermission
 import io.github.robsonrjunior.treinodeviolao.ui.theme.TreinoDeViolaoTheme
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -63,7 +68,12 @@ private val BAR_HEIGHT = 56.dp
 private val BAR_SPACING = 8.dp
 
 class SongActions(
-    val onPlay: () -> Unit,
+    val onModeSelected: (SongMode) -> Unit,
+    val onWatch: () -> Unit,
+    val onWait: () -> Unit,
+    val onPlayAlong: () -> Unit,
+    val onSkipChord: () -> Unit,
+    val onTrainChord: (Chord) -> Unit,
     val onPause: () -> Unit,
     val onReturnToStart: () -> Unit,
     val onSpeedChanged: (Float) -> Unit,
@@ -75,8 +85,9 @@ class SongActions(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SongScreen(state: SongPlaybackState, actions: SongActions) {
+fun SongScreen(state: SongPlaybackState, listeningState: ListeningState, actions: SongActions) {
     val song = state.song
+    val isWaiting = state.mode == SongMode.WAIT
     KeepScreenOn(isEnabled = state.isPlaying)
     Scaffold(
         topBar = {
@@ -106,7 +117,8 @@ fun SongScreen(state: SongPlaybackState, actions: SongActions) {
                 ),
                 style = MaterialTheme.typography.bodyMedium
             )
-            if (song.startsBeforeFirstBar) {
+            SongModeSelector(state.mode, actions.onModeSelected)
+            if (song.startsBeforeFirstBar && !isWaiting) {
                 Text(
                     text = stringResource(R.string.starts_before_first_bar),
                     style = MaterialTheme.typography.bodyMedium,
@@ -114,24 +126,55 @@ fun SongScreen(state: SongPlaybackState, actions: SongActions) {
                 )
             }
             ChordTimeline(state)
-            BeatRow(song.pattern, state.position)
-            StrokeRow(song.pattern, state.position)
+            if (!isWaiting) {
+                BeatRow(song.pattern, state.position)
+                StrokeRow(song.pattern, state.position)
+            }
             ChordPreview(state)
-            PlaybackButtons(state, actions)
-            PhraseSelector(state, actions.onPhraseSelected)
-            SpeedSelector(state.settings.speed, actions.onSpeedChanged)
-            SwitchRow(
-                text = stringResource(R.string.guitar_sound),
-                isChecked = state.settings.isGuitarOn,
-                onCheckedChange = actions.onGuitarChanged
-            )
-            SwitchRow(
-                text = stringResource(R.string.metronome_sound),
-                isChecked = state.settings.isClickOn,
-                onCheckedChange = actions.onClickChanged
-            )
+            if (state.isPlaying && isWaiting) {
+                WaitPanel(state, currentChord(state), actions.onSkipChord)
+            } else {
+                FinishedPanel(state.feedback, actions.onTrainChord)
+            }
+            PlaybackControls(state, listeningState, actions)
+            if (state.mode != SongMode.PLAY_ALONG) PhraseSelector(state, actions.onPhraseSelected)
+            if (!isWaiting) SoundControls(state, actions)
         }
     }
+}
+
+@Composable
+private fun SoundControls(state: SongPlaybackState, actions: SongActions) {
+    val isPlayingAlong = state.mode == SongMode.PLAY_ALONG && state.isPlaying
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SpeedSelector(
+            speed = state.settings.speed,
+            isEnabled = !isPlayingAlong,
+            onSpeedChanged = actions.onSpeedChanged
+        )
+        if (state.mode == SongMode.PLAY_ALONG) {
+            Text(
+                text = stringResource(R.string.use_headphones),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        SwitchRow(
+            text = stringResource(R.string.guitar_sound),
+            isChecked = state.settings.isGuitarOn,
+            onCheckedChange = actions.onGuitarChanged
+        )
+        SwitchRow(
+            text = stringResource(R.string.metronome_sound),
+            isChecked = state.settings.isClickOn,
+            onCheckedChange = actions.onClickChanged
+        )
+    }
+}
+
+private fun currentChord(state: SongPlaybackState): Chord {
+    val slot = state.position?.takeUnless { it.isCountIn }?.slot ?: 0
+    return state.song.chordAt(state.currentBar, slot)
 }
 
 @Composable
@@ -265,8 +308,7 @@ private fun HighlightCell(
 
 @Composable
 private fun ChordPreview(state: SongPlaybackState) {
-    val slot = state.position?.takeUnless { it.isCountIn }?.slot ?: 0
-    val chord = state.song.chordAt(state.currentBar, slot)
+    val chord = currentChord(state)
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -292,17 +334,26 @@ private fun ChordPreview(state: SongPlaybackState) {
 
 @Composable
 private fun nextChangeText(state: SongPlaybackState): String {
-    if (state.position == null) return ""
+    if (state.position == null || state.mode == SongMode.WAIT) return ""
     val change = state.nextChange ?: return stringResource(R.string.no_more_changes)
     val text = if (state.position.isCountIn) R.plurals.starts_in_beats else R.plurals.next_chord_in_beats
     return pluralStringResource(text, change.beatsAway, change.chord.symbol, change.beatsAway)
 }
 
 @Composable
-private fun PlaybackButtons(state: SongPlaybackState, actions: SongActions) {
+private fun PlaybackControls(
+    state: SongPlaybackState,
+    listeningState: ListeningState,
+    actions: SongActions
+) {
+    val permission = rememberMicrophonePermission(
+        onGranted = if (state.mode == SongMode.WAIT) actions.onWait else actions.onPlayAlong
+    )
+    val onPlay = if (state.mode == SongMode.WATCH) actions.onWatch else permission.runWhenGranted
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (listeningState.isListening) LevelMeter(listeningState.level)
         Button(
-            onClick = if (state.isPlaying) actions.onPause else actions.onPlay,
+            onClick = if (state.isPlaying) actions.onPause else onPlay,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(if (state.isPlaying) R.string.pause else R.string.play))
@@ -312,6 +363,7 @@ private fun PlaybackButtons(state: SongPlaybackState, actions: SongActions) {
                 Text(stringResource(R.string.return_to_start))
             }
         }
+        if (state.mode != SongMode.WATCH) MicrophoneStatus(listeningState, permission)
     }
 }
 
@@ -343,7 +395,7 @@ private fun PhraseSelector(state: SongPlaybackState, onSelected: (Int?) -> Unit)
 }
 
 @Composable
-private fun SpeedSelector(speed: Float, onSpeedChanged: (Float) -> Unit) {
+private fun SpeedSelector(speed: Float, isEnabled: Boolean, onSpeedChanged: (Float) -> Unit) {
     val text = stringResource(R.string.speed, (speed * 100).roundToInt())
     Column {
         Text(
@@ -354,6 +406,7 @@ private fun SpeedSelector(speed: Float, onSpeedChanged: (Float) -> Unit) {
         Slider(
             value = speed,
             onValueChange = onSpeedChanged,
+            enabled = isEnabled,
             valueRange = SLOWEST_SPEED..1f,
             steps = SPEED_STEPS,
             modifier = Modifier.semantics { contentDescription = text }
@@ -405,7 +458,8 @@ private fun SongScreenPreview() {
                 isPlaying = true,
                 position = SongPosition(barIndex = 1, slot = 2)
             ),
-            actions = SongActions({}, {}, {}, {}, {}, {}, {}, {})
+            listeningState = ListeningState(),
+            actions = SongActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         )
     }
 }

@@ -45,7 +45,7 @@ class ListeningSession(
             blocks
                 .catch { mutableState.value = ListeningState(hasFailed = true) }
                 .collect { block ->
-                    val event = processor.process(block)
+                    val event = processor.process(block.samples)
                     mutableState.value = ListeningState(
                         isListening = true,
                         level = processor.level,

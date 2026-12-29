@@ -32,12 +32,7 @@ fun ListeningPanel(
     KeepScreenOn(isEnabled = state.isListening)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state.isListening) {
-            LinearProgressIndicator(
-                progress = { levelFraction(state.level) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clearAndSetSemantics { }
-            )
+            LevelMeter(state.level)
             OutlinedButton(onClick = onStop, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.stop_listening))
             }
@@ -46,13 +41,28 @@ fun ListeningPanel(
                 Text(stringResource(R.string.start_listening))
             }
         }
-        if (state.isNoisy) StatusText(stringResource(R.string.too_noisy))
-        if (state.hasFailed) StatusText(stringResource(R.string.microphone_unavailable))
-        if (permission.wasDenied && !state.isListening) {
-            StatusText(stringResource(R.string.microphone_permission_needed))
-            TextButton(onClick = permission.openSettings) {
-                Text(stringResource(R.string.open_settings))
-            }
+        MicrophoneStatus(state, permission)
+    }
+}
+
+@Composable
+fun LevelMeter(level: Float) {
+    LinearProgressIndicator(
+        progress = { levelFraction(level) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics { }
+    )
+}
+
+@Composable
+fun MicrophoneStatus(state: ListeningState, permission: MicrophonePermission) {
+    if (state.isNoisy) StatusText(stringResource(R.string.too_noisy))
+    if (state.hasFailed) StatusText(stringResource(R.string.microphone_unavailable))
+    if (permission.wasDenied && !state.isListening) {
+        StatusText(stringResource(R.string.microphone_permission_needed))
+        TextButton(onClick = permission.openSettings) {
+            Text(stringResource(R.string.open_settings))
         }
     }
 }

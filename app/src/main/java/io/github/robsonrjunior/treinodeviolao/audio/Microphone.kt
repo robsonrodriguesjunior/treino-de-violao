@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
+import android.media.AudioTimestamp
 import android.media.MediaRecorder
 import androidx.annotation.RequiresPermission
 import kotlin.math.max
@@ -15,15 +16,22 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 
+class AudioBlock(val samples: FloatArray, val endNanoTime: Long)
+
 class Microphone(private val context: Context) {
+    private val timestamp = AudioTimestamp()
+
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    fun blocks(blockSize: Int): Flow<FloatArray> = flow {
+    fun blocks(blockSize: Int): Flow<AudioBlock> = flow {
         val recorder = createRecorder(blockSize)
         try {
             check(recorder.state == AudioRecord.STATE_INITIALIZED)
             recorder.startRecording()
+            var recordedFrames = 0L
             while (currentCoroutineContext().isActive) {
-                emit(readBlock(recorder, blockSize))
+                val samples = readBlock(recorder, blockSize)
+                recordedFrames += blockSize
+                emit(AudioBlock(samples, captureTimeOf(recorder, recordedFrames)))
             }
         } finally {
             recorder.release()
@@ -61,6 +69,13 @@ class Microphone(private val context: Context) {
         }
     }
 
+    private fun captureTimeOf(recorder: AudioRecord, frame: Long): Long {
+        val result = recorder.getTimestamp(timestamp, AudioTimestamp.TIMEBASE_MONOTONIC)
+        if (result != AudioRecord.SUCCESS) return System.nanoTime()
+        val framesAfterTimestamp = frame - timestamp.framePosition
+        return timestamp.nanoTime + framesAfterTimestamp * NANOS_PER_SECOND / SAMPLE_RATE
+    }
+
     private fun readBlock(recorder: AudioRecord, blockSize: Int): FloatArray {
         val block = FloatArray(blockSize)
         var filled = 0
@@ -75,5 +90,6 @@ class Microphone(private val context: Context) {
     companion object {
         const val SAMPLE_RATE = 44_100
         private const val BUFFERED_BLOCKS = 8
+        private const val NANOS_PER_SECOND = 1_000_000_000L
     }
 }
