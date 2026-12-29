@@ -1,0 +1,11 @@
+title: Amazing Grace
+origin: Letra de John Newton, 1779; melodia anônima
+level: INTERMEDIATE
+bpm: 70
+pattern: WALTZ
+pickup: true
+
+G G C G
+G G D D
+G G C G
+Em D G G

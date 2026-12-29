@@ -1,0 +1,11 @@
+title: Terezinha de Jesus
+origin: Cantiga de roda, autor desconhecido
+level: ADVANCED
+bpm: 90
+pattern: WALTZ
+pickup: true
+
+Em Em E7 Am
+D7 Em B7 Em
+Em Em E7 Am
+D7 Em B7 Em

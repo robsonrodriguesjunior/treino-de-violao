@@ -3,6 +3,7 @@ package io.github.robsonrjunior.treinodeviolao.song
 import java.io.File
 import io.github.robsonrjunior.treinodeviolao.music.ChordLibrary
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,13 +15,42 @@ class SongTest {
 
     @Test
     fun everySongFileIsValid() {
-        assertEquals(listOf("Drunken Sailor", "Marcha Soldado", "Ode à Alegria"), songs.map { it.title })
-        songs.forEach { assertEquals(8, it.bars.size) }
+        assertEquals(15, songs.size)
+        assertEquals(songs.size, songs.distinctBy { it.title }.size)
+        songs.forEach { song ->
+            assertTrue(song.title, song.phrases.all { it.size <= 4 })
+        }
     }
 
     @Test
-    fun songsUseOnlyTheStarterChords() {
-        assertEquals(ChordLibrary.starterChords.toSet(), songs.flatMap { it.chords }.toSet())
+    fun filesAreOrderedByLevel() {
+        assertEquals(songs.sortedBy { it.level }, songs)
+        assertEquals(SongLevel.entries, songs.map { it.level }.distinct())
+    }
+
+    @Test
+    fun easySongsUseFewChordsAndSimpleStrums() {
+        songs.filter { it.level == SongLevel.EASY }.forEach { song ->
+            assertTrue(song.title, song.chords.size <= 3)
+            assertTrue(song.title, ChordLibrary.starterChords.containsAll(song.chords))
+            assertTrue(song.title, song.bars.all { it.chords.size == 1 })
+            assertTrue(song.title, song.pattern.strokes.all { it == Stroke.DOWN })
+        }
+    }
+
+    @Test
+    fun onlyAdvancedSongsUseTheHardestChords() {
+        val hardestChords = setOf("F", "B7")
+        songs.forEach { song ->
+            val hasHardChord = song.chords.any { it.symbol in hardestChords }
+            assertEquals(song.title, song.level == SongLevel.ADVANCED, hasHardChord)
+        }
+    }
+
+    @Test
+    fun pickupIsOptional() {
+        assertTrue(songs.first { it.title == "Amazing Grace" }.startsBeforeFirstBar)
+        assertFalse(ode.startsBeforeFirstBar)
     }
 
     @Test
@@ -72,7 +102,7 @@ class SongTest {
 
     @Test
     fun unknownChordIsRejected() {
-        val text = "title: a\norigin: b\nbpm: 90\npattern: MARCH\nG H"
+        val text = "title: a\norigin: b\nlevel: EASY\nbpm: 90\npattern: MARCH\nG H"
         assertTrue(runCatching { SongParser.parse(text) }.isFailure)
     }
 }

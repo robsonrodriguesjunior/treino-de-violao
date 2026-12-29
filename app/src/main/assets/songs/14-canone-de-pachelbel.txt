@@ -1,0 +1,10 @@
+title: Cânone de Pachelbel
+origin: Johann Pachelbel, transposto de Ré para Dó
+level: ADVANCED
+bpm: 60
+pattern: FOUR_SIMPLE
+
+C-G Am-Em F-C F-G
+C-G Am-Em F-C F-G
+C-G Am-Em F-C F-G
+C

@@ -1,0 +1,15 @@
+title: Greensleeves
+origin: Canção inglesa, 1580, autor desconhecido
+level: ADVANCED
+bpm: 100
+pattern: WALTZ
+pickup: true
+
+Am Am G Em
+Am F E E
+Am Am G Em
+F E Am Am
+C C G Em
+Am F E E
+C C G Em
+F E Am Am

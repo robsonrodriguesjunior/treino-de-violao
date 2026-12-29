@@ -1,0 +1,9 @@
+title: Blues em Mi
+origin: Progressão tradicional de 12 compassos
+level: ADVANCED
+bpm: 90
+pattern: FOUR_FULL
+
+E7 E7 E7 E7
+A7 A7 E7 E7
+B7 A7 E7 E7

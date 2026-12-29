@@ -3,6 +3,7 @@ package io.github.robsonrjunior.treinodeviolao.playback
 import io.github.robsonrjunior.treinodeviolao.music.ChordLibrary
 import io.github.robsonrjunior.treinodeviolao.song.Bar
 import io.github.robsonrjunior.treinodeviolao.song.Song
+import io.github.robsonrjunior.treinodeviolao.song.SongLevel
 import io.github.robsonrjunior.treinodeviolao.song.SongPosition
 import io.github.robsonrjunior.treinodeviolao.song.StrumPattern
 import kotlin.math.abs
@@ -18,6 +19,7 @@ class SongRendererTest {
     private val song = Song(
         title = "",
         origin = "",
+        level = SongLevel.EASY,
         beatsPerMinute = 120,
         pattern = StrumPattern.MARCH,
         phrases = listOf(

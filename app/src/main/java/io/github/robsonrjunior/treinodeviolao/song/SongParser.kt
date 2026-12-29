@@ -16,11 +16,13 @@ object SongParser {
         return Song(
             title = headers.getValue("title"),
             origin = headers.getValue("origin"),
+            level = SongLevel.valueOf(headers.getValue("level")),
             beatsPerMinute = headers.getValue("bpm").toInt(),
             pattern = pattern,
             phrases = phraseLines.map { line ->
                 line.split(' ').filter { it.isNotEmpty() }.map { parseBar(it, pattern) }
-            }
+            },
+            startsBeforeFirstBar = headers["pickup"].toBoolean()
         ).also { require(it.bars.isNotEmpty()) }
     }
 

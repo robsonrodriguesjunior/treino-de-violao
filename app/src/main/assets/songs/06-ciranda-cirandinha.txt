@@ -1,0 +1,9 @@
+title: Ciranda, Cirandinha
+origin: Cantiga de roda, autor desconhecido
+level: INTERMEDIATE
+bpm: 80
+pattern: MARCH
+pickup: true
+
+G G D G
+D D G-D G

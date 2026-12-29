@@ -104,6 +104,14 @@
     <string name="test_failed">Ainda não passou</string>
 
     <string name="songs_title">Música</string>
+    <string name="level_all">Todas</string>
+    <string name="level_easy">Fácil</string>
+    <string name="level_intermediate">Intermediário</string>
+    <string name="level_advanced">Avançado</string>
+    <string name="level_easy_description">Até 3 acordes, um por compasso, batida só para baixo</string>
+    <string name="level_intermediate_description">Trocas mais rápidas, mais acordes ou batida com subidas</string>
+    <string name="level_advanced_description">Usa Fá com pestana ou Si com sétima</string>
+    <string name="starts_before_first_bar">A melodia começa um pouco antes do primeiro acorde, ainda na contagem.</string>
     <string name="song_summary">%1$s · %2$d/4 · %3$d BPM</string>
     <string name="song_position">%1$d/4 · %2$d BPM · compasso %3$d de %4$d</string>
     <string name="beat_label">Tempo</string>

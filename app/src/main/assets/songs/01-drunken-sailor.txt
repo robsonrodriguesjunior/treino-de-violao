@@ -1,5 +1,6 @@
 title: Drunken Sailor
 origin: Canto de marinheiros, autor desconhecido
+level: EASY
 bpm: 100
 pattern: MARCH
 

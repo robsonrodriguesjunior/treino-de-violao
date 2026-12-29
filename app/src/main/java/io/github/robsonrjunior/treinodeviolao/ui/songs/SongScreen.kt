@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -42,16 +46,21 @@ import io.github.robsonrjunior.treinodeviolao.R
 import io.github.robsonrjunior.treinodeviolao.music.ChordLibrary
 import io.github.robsonrjunior.treinodeviolao.song.Bar
 import io.github.robsonrjunior.treinodeviolao.song.Song
+import io.github.robsonrjunior.treinodeviolao.song.SongLevel
 import io.github.robsonrjunior.treinodeviolao.song.SongPosition
 import io.github.robsonrjunior.treinodeviolao.song.StrumPattern
 import io.github.robsonrjunior.treinodeviolao.song.Stroke
 import io.github.robsonrjunior.treinodeviolao.ui.components.ChordDiagram
 import io.github.robsonrjunior.treinodeviolao.ui.components.KeepScreenOn
 import io.github.robsonrjunior.treinodeviolao.ui.theme.TreinoDeViolaoTheme
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val SLOWEST_SPEED = 0.5f
 private const val SPEED_STEPS = 4
+private const val MAX_VISIBLE_PHRASES = 3
+private val BAR_HEIGHT = 56.dp
+private val BAR_SPACING = 8.dp
 
 class SongActions(
     val onPlay: () -> Unit,
@@ -97,6 +106,13 @@ fun SongScreen(state: SongPlaybackState, actions: SongActions) {
                 ),
                 style = MaterialTheme.typography.bodyMedium
             )
+            if (song.startsBeforeFirstBar) {
+                Text(
+                    text = stringResource(R.string.starts_before_first_bar),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             ChordTimeline(state)
             BeatRow(song.pattern, state.position)
             StrokeRow(song.pattern, state.position)
@@ -120,18 +136,37 @@ fun SongScreen(state: SongPlaybackState, actions: SongActions) {
 
 @Composable
 private fun ChordTimeline(state: SongPlaybackState) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.song.phrases.forEachIndexed { phraseIndex, phrase ->
-            val firstBar = state.song.barsOfPhrase(phraseIndex).first
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                phrase.forEachIndexed { index, bar ->
-                    BarCell(bar, isCurrent = firstBar + index == state.currentBar)
-                }
-            }
+    val song = state.song
+    val currentPhrase = song.phrases.indices.first { state.currentBar in song.barsOfPhrase(it) }
+    val visibleRows = min(song.phrases.size, MAX_VISIBLE_PHRASES)
+    val listState = rememberLazyListState()
+    LaunchedEffect(currentPhrase) {
+        listState.animateScrollToItem(currentPhrase)
+    }
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.height(BAR_HEIGHT * visibleRows + BAR_SPACING * (visibleRows - 1)),
+        verticalArrangement = Arrangement.spacedBy(BAR_SPACING)
+    ) {
+        items(song.phrases.indices.toList()) { phraseIndex ->
+            PhraseRow(song, phraseIndex, state.currentBar)
         }
+    }
+}
+
+@Composable
+private fun PhraseRow(song: Song, phraseIndex: Int, currentBar: Int) {
+    val phrase = song.phrases[phraseIndex]
+    val firstBar = song.barsOfPhrase(phraseIndex).first
+    val emptyCells = song.phrases.maxOf { it.size } - phrase.size
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(BAR_SPACING)
+    ) {
+        phrase.forEachIndexed { index, bar ->
+            BarCell(bar, isCurrent = firstBar + index == currentBar)
+        }
+        repeat(emptyCells) { Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -141,11 +176,16 @@ private fun RowScope.BarCell(bar: Bar, isCurrent: Boolean) {
         isHighlighted = isCurrent,
         modifier = Modifier
             .weight(1f)
-            .height(56.dp)
+            .height(BAR_HEIGHT)
     ) {
         Text(
             text = bar.chords.joinToString(" ") { it.symbol },
-            style = MaterialTheme.typography.titleLarge
+            style = if (bar.chords.size == 1) {
+                MaterialTheme.typography.titleLarge
+            } else {
+                MaterialTheme.typography.titleMedium
+            },
+            maxLines = 1
         )
     }
 }
@@ -357,6 +397,7 @@ private fun SongScreenPreview() {
                 song = Song(
                     title = "Ode à Alegria",
                     origin = "Ludwig van Beethoven, 1824",
+                    level = SongLevel.INTERMEDIATE,
                     beatsPerMinute = 80,
                     pattern = StrumPattern.FOUR_FULL,
                     phrases = List(2) { listOf(c, g, am, g).map { Bar(listOf(it)) } }

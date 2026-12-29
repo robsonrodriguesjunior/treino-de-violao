@@ -1,0 +1,9 @@
+title: Oh My Darling, Clementine
+origin: Percy Montrose, 1884
+level: EASY
+bpm: 100
+pattern: WALTZ
+pickup: true
+
+G G G D
+D G D G

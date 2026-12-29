@@ -2,6 +2,8 @@ package io.github.robsonrjunior.treinodeviolao.song
 
 import io.github.robsonrjunior.treinodeviolao.music.Chord
 
+enum class SongLevel { EASY, INTERMEDIATE, ADVANCED }
+
 data class Bar(val chords: List<Chord>)
 
 data class ChordChange(val chord: Chord, val beatsAway: Int)
@@ -9,9 +11,11 @@ data class ChordChange(val chord: Chord, val beatsAway: Int)
 data class Song(
     val title: String,
     val origin: String,
+    val level: SongLevel,
     val beatsPerMinute: Int,
     val pattern: StrumPattern,
-    val phrases: List<List<Bar>>
+    val phrases: List<List<Bar>>,
+    val startsBeforeFirstBar: Boolean = false
 ) {
     val bars: List<Bar> = phrases.flatten()
     val chords: List<Chord> = bars.flatMap { it.chords }.distinct()

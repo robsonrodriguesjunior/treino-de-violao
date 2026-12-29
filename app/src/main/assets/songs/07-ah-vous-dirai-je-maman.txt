@@ -1,0 +1,9 @@
+title: Ah! vous dirai-je, maman
+origin: Melodia de "Brilha, brilha, estrelinha", França, 1761
+level: INTERMEDIATE
+bpm: 80
+pattern: FOUR_SIMPLE
+
+G C-G C-G D-G
+G-C G-D G-C G-D
+G C-G C-G D-G

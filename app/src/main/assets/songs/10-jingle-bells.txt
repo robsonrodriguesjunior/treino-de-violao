@@ -1,0 +1,10 @@
+title: Jingle Bells
+origin: James Lord Pierpont, 1857
+level: INTERMEDIATE
+bpm: 90
+pattern: FOUR_FULL
+
+G G G G
+C G A7 D
+G G G G
+C G D7 G

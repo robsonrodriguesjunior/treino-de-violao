@@ -1,0 +1,8 @@
+title: London Bridge Is Falling Down
+origin: Cantiga inglesa, autor desconhecido
+level: EASY
+bpm: 100
+pattern: MARCH
+
+G G D G
+G G D G

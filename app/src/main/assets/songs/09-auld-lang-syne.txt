@@ -1,0 +1,11 @@
+title: Auld Lang Syne
+origin: Letra de Robert Burns, 1788; melodia escocesa
+level: INTERMEDIATE
+bpm: 80
+pattern: FOUR_SIMPLE
+pickup: true
+
+G D G C
+G D C-D G
+G D G C
+G D C-D G
