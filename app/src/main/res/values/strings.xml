@@ -74,6 +74,9 @@
     <string name="tuner_too_high">Aguda demais: afrouxe a corda</string>
     <string name="tuner_cents">Diferença de %1$d cents</string>
 
+    <string name="play_chord">Ouvir o acorde</string>
+    <string name="playing_chord">Tocando…</string>
+
     <string name="start_listening">Começar a escutar</string>
     <string name="stop_listening">Parar de escutar</string>
     <string name="too_noisy">Muito barulho no ambiente. O resultado pode falhar.</string>

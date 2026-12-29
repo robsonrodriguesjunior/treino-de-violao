@@ -101,7 +101,8 @@ private fun ChordDestination(
         onStartListening = { viewModel.startListening() },
         onStopListening = viewModel::stopListening,
         onOpenTuner = onOpenTuner,
-        onOpenMicrophoneTest = onOpenMicrophoneTest
+        onOpenMicrophoneTest = onOpenMicrophoneTest,
+        onPlayChord = viewModel::playChord
     )
 }
 

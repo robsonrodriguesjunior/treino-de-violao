@@ -50,7 +50,8 @@ fun ChordScreen(
     onStartListening: () -> Unit,
     onStopListening: () -> Unit,
     onOpenTuner: () -> Unit,
-    onOpenMicrophoneTest: () -> Unit
+    onOpenMicrophoneTest: () -> Unit,
+    onPlayChord: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -76,7 +77,7 @@ fun ChordScreen(
         ) {
             FilterRow(state.filter, onFilterSelected)
             ChordRow(state.visibleChords, state.selectedChord, onChordSelected)
-            SelectedChord(state)
+            SelectedChord(state, onPlayChord)
             Column(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -153,7 +154,7 @@ private fun ModeSelector(selected: PracticeMode, onSelected: (PracticeMode) -> U
 }
 
 @Composable
-private fun SelectedChord(state: ChordUiState) {
+private fun SelectedChord(state: ChordUiState, onPlayChord: () -> Unit) {
     val chord = state.selectedChord
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -165,6 +166,9 @@ private fun SelectedChord(state: ChordUiState) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        TextButton(onClick = onPlayChord) {
+            Text(stringResource(if (state.isPlayingChord) R.string.playing_chord else R.string.play_chord))
+        }
         ChordDiagram(
             chord = chord,
             highlightedStrings = stringsToCheck(state),
@@ -221,7 +225,8 @@ private fun ChordScreenPreview() {
             onStartListening = {},
             onStopListening = {},
             onOpenTuner = {},
-            onOpenMicrophoneTest = {}
+            onOpenMicrophoneTest = {},
+            onPlayChord = {}
         )
     }
 }
