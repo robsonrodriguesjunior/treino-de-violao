@@ -63,6 +63,17 @@
     <string name="string_unexpected_note">Soou a nota %1$s. Toque só a %2$s.</string>
     <string name="restart_strings">Recomeçar as cordas</string>
 
+    <string name="open_tuner">Afinador</string>
+    <string name="tuner_title">Afinador</string>
+    <string name="tuner_automatic">Automático</string>
+    <string name="tuner_string">%1$dª %2$s</string>
+    <string name="tuner_waiting">Toque uma corda</string>
+    <string name="tuner_hint">Toque uma corda solta de cada vez e deixe soar.</string>
+    <string name="tuner_too_low">Grave demais: aperte a corda</string>
+    <string name="tuner_in_tune">Afinada</string>
+    <string name="tuner_too_high">Aguda demais: afrouxe a corda</string>
+    <string name="tuner_cents">Diferença de %1$d cents</string>
+
     <string name="start_listening">Começar a escutar</string>
     <string name="stop_listening">Parar de escutar</string>
     <string name="too_noisy">Muito barulho no ambiente. O resultado pode falhar.</string>

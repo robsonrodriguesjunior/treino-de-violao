@@ -18,11 +18,14 @@ import io.github.robsonrjunior.treinodeviolao.ui.chords.ChordViewModel
 import io.github.robsonrjunior.treinodeviolao.ui.microphonetest.MicrophoneTestScreen
 import io.github.robsonrjunior.treinodeviolao.ui.microphonetest.MicrophoneTestViewModel
 import io.github.robsonrjunior.treinodeviolao.ui.theme.TreinoDeViolaoTheme
+import io.github.robsonrjunior.treinodeviolao.ui.tuner.TunerScreen
+import io.github.robsonrjunior.treinodeviolao.ui.tuner.TunerViewModel
 
-private enum class Destination { CHORDS, MICROPHONE_TEST }
+private enum class Destination { CHORDS, TUNER, MICROPHONE_TEST }
 
 class MainActivity : ComponentActivity() {
     private val chordViewModel: ChordViewModel by viewModels()
+    private val tunerViewModel: TunerViewModel by viewModels()
     private val microphoneTestViewModel: MicrophoneTestViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,7 +33,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TreinoDeViolaoTheme {
-                AppContent(chordViewModel, microphoneTestViewModel)
+                AppContent(chordViewModel, tunerViewModel, microphoneTestViewModel)
             }
         }
     }
@@ -38,6 +41,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         chordViewModel.stopListening()
+        tunerViewModel.stopListening()
         microphoneTestViewModel.stopListening()
     }
 }
@@ -45,15 +49,27 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppContent(
     chordViewModel: ChordViewModel,
+    tunerViewModel: TunerViewModel,
     microphoneTestViewModel: MicrophoneTestViewModel
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.CHORDS) }
     when (destination) {
         Destination.CHORDS -> ChordDestination(
             viewModel = chordViewModel,
+            onOpenTuner = {
+                chordViewModel.stopListening()
+                destination = Destination.TUNER
+            },
             onOpenMicrophoneTest = {
                 chordViewModel.stopListening()
                 destination = Destination.MICROPHONE_TEST
+            }
+        )
+        Destination.TUNER -> TunerDestination(
+            viewModel = tunerViewModel,
+            onBack = {
+                tunerViewModel.stopListening()
+                destination = Destination.CHORDS
             }
         )
         Destination.MICROPHONE_TEST -> MicrophoneTestDestination(
@@ -70,6 +86,7 @@ private fun AppContent(
 @Composable
 private fun ChordDestination(
     viewModel: ChordViewModel,
+    onOpenTuner: () -> Unit,
     onOpenMicrophoneTest: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
@@ -83,7 +100,24 @@ private fun ChordDestination(
         onRestartStrings = viewModel::restartStrings,
         onStartListening = { viewModel.startListening() },
         onStopListening = viewModel::stopListening,
+        onOpenTuner = onOpenTuner,
         onOpenMicrophoneTest = onOpenMicrophoneTest
+    )
+}
+
+@SuppressLint("MissingPermission")
+@Composable
+private fun TunerDestination(viewModel: TunerViewModel, onBack: () -> Unit) {
+    val state by viewModel.state.collectAsState()
+    val listeningState by viewModel.listeningState.collectAsState()
+    BackHandler(onBack = onBack)
+    TunerScreen(
+        state = state,
+        listeningState = listeningState,
+        onStringSelected = viewModel::selectString,
+        onStartListening = { viewModel.startListening() },
+        onStopListening = viewModel::stopListening,
+        onBack = onBack
     )
 }
 

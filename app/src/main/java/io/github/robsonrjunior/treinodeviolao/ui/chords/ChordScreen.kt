@@ -49,6 +49,7 @@ fun ChordScreen(
     onRestartStrings: () -> Unit,
     onStartListening: () -> Unit,
     onStopListening: () -> Unit,
+    onOpenTuner: () -> Unit,
     onOpenMicrophoneTest: () -> Unit
 ) {
     Scaffold(
@@ -56,6 +57,9 @@ fun ChordScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.chords_title)) },
                 actions = {
+                    TextButton(onClick = onOpenTuner) {
+                        Text(stringResource(R.string.open_tuner))
+                    }
                     TextButton(onClick = onOpenMicrophoneTest) {
                         Text(stringResource(R.string.open_microphone_test))
                     }
@@ -216,6 +220,7 @@ private fun ChordScreenPreview() {
             onRestartStrings = {},
             onStartListening = {},
             onStopListening = {},
+            onOpenTuner = {},
             onOpenMicrophoneTest = {}
         )
     }
