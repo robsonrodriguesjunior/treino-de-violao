@@ -14,7 +14,7 @@ App Android que ouve o violão pelo microfone e diz se o acorde soou certo.
 
 **Músicas**
 
-- Três músicas em domínio público: Drunken Sailor, Marcha Soldado e Ode à Alegria.
+- 15 músicas em domínio público, separadas em fácil, intermediário e avançado.
 - Acordes por compasso, tempos, batida e aviso do próximo acorde, no ritmo do som.
 - Velocidade de 50% a 100%, repetição de trecho, violão e metrônomo que podem ser desligados.
 
@@ -36,6 +36,7 @@ Crie um arquivo em `app/src/main/assets/songs`. Cada linha de acordes é uma fra
 ```
 title: Ode à Alegria
 origin: Ludwig van Beethoven, 1824
+level: INTERMEDIATE
 bpm: 80
 pattern: FOUR_FULL
 
@@ -43,7 +44,17 @@ C G Am G
 C G Am G-C
 ```
 
-As batidas disponíveis são `MARCH`, `WALTZ`, `FOUR_SIMPLE` e `FOUR_FULL`. O número no nome do arquivo define a ordem na lista.
+As batidas disponíveis são `MARCH`, `WALTZ`, `FOUR_SIMPLE` e `FOUR_FULL`. O número no nome do arquivo define a ordem na lista. Use `pickup: true` quando a melodia começa antes do primeiro compasso.
+
+O nível segue estas regras, conferidas pelos testes:
+
+| `level` | Nível | Regra |
+| --- | --- | --- |
+| `EASY` | Fácil | Até 3 acordes entre Em, D, G, C e Am, um por compasso, batida só para baixo |
+| `INTERMEDIATE` | Intermediário | Trocas mais rápidas, mais acordes ou batida com subidas, sem F nem B7 |
+| `ADVANCED` | Avançado | Usa F, com pestana, ou B7 |
+
+A origem de cada música está em [CREDITS.md](CREDITS.md).
 
 ## Limites conhecidos
 
@@ -66,4 +77,3 @@ Para rodar os testes:
 - Publicar o resultado medido do reconhecimento.
 - Progresso por acorde e aviso dos acordes que faltam em cada música.
 - Modos "Esperar por mim" e "Tocar junto", que avaliam você durante a música.
-- Mais três músicas.
