@@ -14,7 +14,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -41,6 +45,8 @@ fun ChordScreen(
     listeningState: ListeningState,
     onFilterSelected: (ChordFilter) -> Unit,
     onChordSelected: (Chord) -> Unit,
+    onModeSelected: (PracticeMode) -> Unit,
+    onRestartStrings: () -> Unit,
     onStartListening: () -> Unit,
     onStopListening: () -> Unit,
     onOpenMicrophoneTest: () -> Unit
@@ -71,7 +77,8 @@ fun ChordScreen(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                FeedbackCard(chord = state.selectedChord, feedback = state.feedback)
+                ModeSelector(state.mode, onModeSelected)
+                FeedbackCard(state)
                 if (state.correctStreak > 0) {
                     Text(
                         text = pluralStringResource(
@@ -81,6 +88,11 @@ fun ChordScreen(
                         ),
                         style = MaterialTheme.typography.bodyMedium
                     )
+                }
+                if (state.stringPractice.finishedStrings.isNotEmpty()) {
+                    OutlinedButton(onClick = onRestartStrings, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.restart_strings))
+                    }
                 }
                 ListeningPanel(listeningState, onStartListening, onStopListening)
             }
@@ -120,6 +132,22 @@ private fun ChordRow(chords: List<Chord>, selected: Chord, onSelected: (Chord) -
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModeSelector(selected: PracticeMode, onSelected: (PracticeMode) -> Unit) {
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        PracticeMode.entries.forEachIndexed { index, mode ->
+            SegmentedButton(
+                selected = mode == selected,
+                onClick = { onSelected(mode) },
+                shape = SegmentedButtonDefaults.itemShape(index, PracticeMode.entries.size)
+            ) {
+                Text(stringResource(modeLabel(mode)))
+            }
+        }
+    }
+}
+
 @Composable
 private fun SelectedChord(state: ChordUiState) {
     val chord = state.selectedChord
@@ -135,7 +163,7 @@ private fun SelectedChord(state: ChordUiState) {
         )
         ChordDiagram(
             chord = chord,
-            highlightedStrings = stringsToCheck(state.feedback),
+            highlightedStrings = stringsToCheck(state),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(240.dp)
@@ -144,8 +172,11 @@ private fun SelectedChord(state: ChordUiState) {
     }
 }
 
-private fun stringsToCheck(feedback: ChordFeedback?): Set<Int> {
-    val result = (feedback as? ChordFeedback.Evaluated)?.result
+private fun stringsToCheck(state: ChordUiState): Set<Int> {
+    if (state.mode == PracticeMode.STRING_BY_STRING) {
+        return setOfNotNull(state.stringPractice.currentPosition?.stringNumber)
+    }
+    val result = (state.feedback as? ChordFeedback.Evaluated)?.result
     val positions = when (result) {
         is ChordResult.MissingNote -> result.positionsToCheck
         is ChordResult.ExtraNote -> result.positionsToCheck
@@ -163,6 +194,12 @@ private fun filterLabel(filter: ChordFilter): Int = when (filter) {
     ChordFilter.BARRE -> R.string.filter_barre
 }
 
+@StringRes
+private fun modeLabel(mode: PracticeMode): Int = when (mode) {
+    PracticeMode.WHOLE_CHORD -> R.string.mode_whole_chord
+    PracticeMode.STRING_BY_STRING -> R.string.mode_string_by_string
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun ChordScreenPreview() {
@@ -175,6 +212,8 @@ private fun ChordScreenPreview() {
             listeningState = ListeningState(isListening = true, level = 0.05f),
             onFilterSelected = {},
             onChordSelected = {},
+            onModeSelected = {},
+            onRestartStrings = {},
             onStartListening = {},
             onStopListening = {},
             onOpenMicrophoneTest = {}

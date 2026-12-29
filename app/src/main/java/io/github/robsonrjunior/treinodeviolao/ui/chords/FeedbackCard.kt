@@ -1,5 +1,6 @@
 package io.github.robsonrjunior.treinodeviolao.ui.chords
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,13 +22,15 @@ import io.github.robsonrjunior.treinodeviolao.music.Chord
 import io.github.robsonrjunior.treinodeviolao.music.PitchClass
 import io.github.robsonrjunior.treinodeviolao.music.StringPosition
 import io.github.robsonrjunior.treinodeviolao.recognition.ChordResult
+import io.github.robsonrjunior.treinodeviolao.recognition.StringCheck
+import io.github.robsonrjunior.treinodeviolao.recognition.StringPractice
 import io.github.robsonrjunior.treinodeviolao.ui.components.chordName
 import io.github.robsonrjunior.treinodeviolao.ui.components.noteName
 import io.github.robsonrjunior.treinodeviolao.ui.components.positionDescription
 
 @Composable
-fun FeedbackCard(chord: Chord, feedback: ChordFeedback?, modifier: Modifier = Modifier) {
-    val message = feedbackMessage(chord, feedback)
+fun FeedbackCard(state: ChordUiState, modifier: Modifier = Modifier) {
+    val message = feedbackMessage(state)
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -55,31 +58,105 @@ private class FeedbackMessage(
 )
 
 @Composable
-private fun feedbackMessage(chord: Chord, feedback: ChordFeedback?): FeedbackMessage =
-    when (feedback) {
-        null -> neutralMessage(R.string.feedback_idle_title, R.string.feedback_idle_body)
+private fun feedbackMessage(state: ChordUiState): FeedbackMessage =
+    when (val feedback = state.feedback) {
+        null -> idleMessage(state)
         ChordFeedback.TooQuiet ->
             neutralMessage(R.string.feedback_quiet_title, R.string.feedback_quiet_body)
         ChordFeedback.Unclear ->
             neutralMessage(R.string.feedback_unclear_title, R.string.feedback_unclear_body)
-        is ChordFeedback.Evaluated -> evaluatedMessage(chord, feedback.result)
+        is ChordFeedback.Evaluated -> evaluatedMessage(state.selectedChord, feedback.result)
+        is ChordFeedback.StringChecked -> stringMessage(feedback.practice)
     }
 
 @Composable
-private fun neutralMessage(title: Int, body: Int): FeedbackMessage = FeedbackMessage(
-    title = stringResource(title),
-    body = stringResource(body),
+private fun idleMessage(state: ChordUiState): FeedbackMessage {
+    val firstString = state.stringPractice.currentPosition
+    return if (state.mode == PracticeMode.STRING_BY_STRING && firstString != null) {
+        neutralMessage(
+            title = stringResource(R.string.strings_idle_title),
+            body = stringResource(R.string.strings_next, positionDescription(firstString))
+        )
+    } else {
+        neutralMessage(R.string.feedback_idle_title, R.string.feedback_idle_body)
+    }
+}
+
+@Composable
+private fun stringMessage(practice: StringPractice): FeedbackMessage {
+    val nextString = practice.currentPosition
+        ?: return successMessage(
+            title = stringResource(R.string.feedback_correct_title),
+            body = stringResource(R.string.strings_finished, chordName(practice.chord))
+        )
+    val next = stringResource(R.string.strings_next, positionDescription(nextString))
+    return when (val check = practice.lastCheck) {
+        null -> neutralMessage(stringResource(R.string.strings_idle_title), next)
+        StringCheck.Correct -> successMessage(stringResource(R.string.string_correct_title), next)
+        is StringCheck.WrongFret -> warningMessage(
+            title = stringResource(R.string.feedback_almost_title),
+            body = if (check.heardFret == 0) {
+                stringResource(R.string.string_left_open, positionDescription(nextString))
+            } else {
+                stringResource(
+                    R.string.string_wrong_fret,
+                    check.heardFret,
+                    positionDescription(nextString)
+                )
+            }
+        )
+        is StringCheck.OtherString -> warningMessage(
+            title = stringResource(R.string.feedback_wrong_title),
+            body = stringResource(
+                R.string.string_other,
+                check.heardStringNumber,
+                positionDescription(nextString)
+            )
+        )
+        is StringCheck.UnexpectedNote -> warningMessage(
+            title = stringResource(R.string.feedback_wrong_title),
+            body = stringResource(
+                R.string.string_unexpected_note,
+                noteName(check.pitchClass),
+                positionDescription(nextString)
+            )
+        )
+    }
+}
+
+@Composable
+private fun neutralMessage(@StringRes title: Int, @StringRes body: Int): FeedbackMessage =
+    neutralMessage(stringResource(title), stringResource(body))
+
+@Composable
+private fun neutralMessage(title: String, body: String): FeedbackMessage = FeedbackMessage(
+    title = title,
+    body = body,
     containerColor = MaterialTheme.colorScheme.surfaceVariant,
     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
 )
 
 @Composable
+private fun successMessage(title: String, body: String): FeedbackMessage = FeedbackMessage(
+    title = title,
+    body = body,
+    containerColor = MaterialTheme.colorScheme.primaryContainer,
+    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+)
+
+@Composable
+private fun warningMessage(title: String, body: String): FeedbackMessage = FeedbackMessage(
+    title = title,
+    body = body,
+    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+)
+
+@Composable
 private fun evaluatedMessage(chord: Chord, result: ChordResult): FeedbackMessage = when (result) {
-    ChordResult.Correct -> FeedbackMessage(
+    ChordResult.Correct -> successMessage(
         title = stringResource(R.string.feedback_correct_title),
-        body = stringResource(R.string.feedback_correct_body, chordName(chord)),
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        body = stringResource(R.string.feedback_correct_body, chordName(chord))
     )
     is ChordResult.MissingNote ->
         almostMessage(R.string.feedback_missing_note, result.pitchClass, result.positionsToCheck)
@@ -97,7 +174,7 @@ private fun evaluatedMessage(chord: Chord, result: ChordResult): FeedbackMessage
 
 @Composable
 private fun almostMessage(
-    noteText: Int,
+    @StringRes noteText: Int,
     pitchClass: PitchClass,
     positions: List<StringPosition>
 ): FeedbackMessage {
@@ -108,10 +185,5 @@ private fun almostMessage(
         val places = positions.map { positionDescription(it) }.joinToString()
         stringResource(R.string.feedback_check_positions, note, places)
     }
-    return FeedbackMessage(
-        title = stringResource(R.string.feedback_almost_title),
-        body = body,
-        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-    )
+    return warningMessage(stringResource(R.string.feedback_almost_title), body)
 }

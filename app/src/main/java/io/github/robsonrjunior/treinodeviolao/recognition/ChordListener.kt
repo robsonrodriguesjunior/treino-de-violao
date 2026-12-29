@@ -1,5 +1,7 @@
 package io.github.robsonrjunior.treinodeviolao.recognition
 
+import io.github.robsonrjunior.treinodeviolao.audio.AttackSensitivity
+import io.github.robsonrjunior.treinodeviolao.audio.AudioProcessor
 import io.github.robsonrjunior.treinodeviolao.audio.NoteAnalyzer
 import io.github.robsonrjunior.treinodeviolao.audio.NoteStrengths
 import io.github.robsonrjunior.treinodeviolao.audio.StrumDetector
@@ -11,14 +13,14 @@ sealed interface ListenerEvent {
     data object Unclear : ListenerEvent
 }
 
-class ChordListener(sampleRate: Int) {
-    private val detector = StrumDetector()
+class ChordListener(sampleRate: Int) : AudioProcessor<ListenerEvent> {
+    private val detector = StrumDetector(AttackSensitivity.WHOLE_CHORD)
     private val analyzer = NoteAnalyzer(sampleRate)
 
-    val level: Float get() = detector.level
-    val isNoisy: Boolean get() = detector.isNoisy
+    override val level: Float get() = detector.level
+    override val isNoisy: Boolean get() = detector.isNoisy
 
-    fun process(block: FloatArray): ListenerEvent? = when (val event = detector.process(block)) {
+    override fun process(block: FloatArray): ListenerEvent? = when (val event = detector.process(block)) {
         null -> null
         StrumEvent.TooQuiet -> ListenerEvent.TooQuiet
         is StrumEvent.Captured -> {
@@ -27,8 +29,7 @@ class ChordListener(sampleRate: Int) {
         }
     }
 
-    companion object {
-        const val BLOCK_SIZE = StrumDetector.BLOCK_SIZE
-        private const val MIN_TONAL_FIT = 0.52f
+    private companion object {
+        const val MIN_TONAL_FIT = 0.52f
     }
 }

@@ -23,7 +23,7 @@
     <string name="position_fretted">corda %1$d na casa %2$d</string>
 
     <string name="chords_title">Acordes</string>
-    <string name="open_microphone_test">Testar microfone</string>
+    <string name="open_microphone_test">Testar</string>
     <string name="filter_all">Todos</string>
     <string name="filter_major">Maiores</string>
     <string name="filter_minor">Menores</string>
@@ -50,6 +50,18 @@
     <string name="feedback_wrong_title">Ainda não</string>
     <string name="feedback_heard_chord">Soou como %1$s.</string>
     <string name="feedback_unknown_chord">As notas não combinam com %1$s. Confira os dedos e toque de novo.</string>
+
+    <string name="mode_whole_chord">Tocar tudo</string>
+    <string name="mode_string_by_string">Corda por corda</string>
+    <string name="strings_idle_title">Uma corda de cada vez</string>
+    <string name="strings_next">Agora toque só a %1$s.</string>
+    <string name="strings_finished">Todas as cordas do %1$s soaram certo.</string>
+    <string name="string_correct_title">Certo!</string>
+    <string name="string_left_open">A corda soou solta. Toque a %1$s.</string>
+    <string name="string_wrong_fret">Soou como casa %1$d. Toque a %2$s.</string>
+    <string name="string_other">Parece que você tocou a corda %1$d. Toque a %2$s.</string>
+    <string name="string_unexpected_note">Soou a nota %1$s. Toque só a %2$s.</string>
+    <string name="restart_strings">Recomeçar as cordas</string>
 
     <string name="start_listening">Começar a escutar</string>
     <string name="stop_listening">Parar de escutar</string>

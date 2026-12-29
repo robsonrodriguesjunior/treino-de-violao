@@ -10,9 +10,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -66,15 +64,6 @@ private fun StatusText(text: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-}
-
-@Composable
-private fun KeepScreenOn(isEnabled: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(view, isEnabled) {
-        view.keepScreenOn = isEnabled
-        onDispose { view.keepScreenOn = false }
-    }
 }
 
 private fun levelFraction(level: Float): Float {

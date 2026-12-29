@@ -2,12 +2,13 @@ package io.github.robsonrjunior.treinodeviolao.ui
 
 import android.Manifest
 import androidx.annotation.RequiresPermission
+import io.github.robsonrjunior.treinodeviolao.audio.AudioProcessor
 import io.github.robsonrjunior.treinodeviolao.audio.Microphone
-import io.github.robsonrjunior.treinodeviolao.recognition.ChordListener
-import io.github.robsonrjunior.treinodeviolao.recognition.ListenerEvent
+import io.github.robsonrjunior.treinodeviolao.audio.StrumDetector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,8 +24,7 @@ data class ListeningState(
 
 class ListeningSession(
     private val microphone: Microphone,
-    private val scope: CoroutineScope,
-    private val onEvent: (ListenerEvent) -> Unit
+    private val scope: CoroutineScope
 ) {
     private val mutableState = MutableStateFlow(ListeningState())
     private var job: Job? = null
@@ -32,20 +32,24 @@ class ListeningSession(
     val state: StateFlow<ListeningState> = mutableState.asStateFlow()
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    fun start() {
-        if (job?.isActive == true) return
-        mutableState.value = ListeningState(isListening = true)
-        val blocks = microphone.blocks(ChordListener.BLOCK_SIZE)
+    fun <Event> start(
+        createProcessor: (sampleRate: Int) -> AudioProcessor<Event>,
+        onEvent: (Event) -> Unit
+    ) {
+        val previousJob = job
+        val blocks = microphone.blocks(StrumDetector.BLOCK_SIZE)
         job = scope.launch(Dispatchers.Default) {
-            val listener = ChordListener(Microphone.SAMPLE_RATE)
+            previousJob?.cancelAndJoin()
+            mutableState.value = ListeningState(isListening = true)
+            val processor = createProcessor(Microphone.SAMPLE_RATE)
             blocks
                 .catch { mutableState.value = ListeningState(hasFailed = true) }
                 .collect { block ->
-                    val event = listener.process(block)
+                    val event = processor.process(block)
                     mutableState.value = ListeningState(
                         isListening = true,
-                        level = listener.level,
-                        isNoisy = listener.isNoisy
+                        level = processor.level,
+                        isNoisy = processor.isNoisy
                     )
                     event?.let(onEvent)
                 }
@@ -56,8 +60,7 @@ class ListeningSession(
         val runningJob = job ?: return
         job = null
         scope.launch {
-            runningJob.cancel()
-            runningJob.join()
+            runningJob.cancelAndJoin()
             if (job == null) mutableState.value = ListeningState()
         }
     }

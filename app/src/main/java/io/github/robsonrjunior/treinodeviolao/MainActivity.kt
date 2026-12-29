@@ -68,7 +68,10 @@ private fun AppContent(
 
 @SuppressLint("MissingPermission")
 @Composable
-private fun ChordDestination(viewModel: ChordViewModel, onOpenMicrophoneTest: () -> Unit) {
+private fun ChordDestination(
+    viewModel: ChordViewModel,
+    onOpenMicrophoneTest: () -> Unit
+) {
     val state by viewModel.state.collectAsState()
     val listeningState by viewModel.listeningState.collectAsState()
     ChordScreen(
@@ -76,6 +79,8 @@ private fun ChordDestination(viewModel: ChordViewModel, onOpenMicrophoneTest: ()
         listeningState = listeningState,
         onFilterSelected = viewModel::selectFilter,
         onChordSelected = viewModel::selectChord,
+        onModeSelected = viewModel::selectMode,
+        onRestartStrings = viewModel::restartStrings,
         onStartListening = { viewModel.startListening() },
         onStopListening = viewModel::stopListening,
         onOpenMicrophoneTest = onOpenMicrophoneTest

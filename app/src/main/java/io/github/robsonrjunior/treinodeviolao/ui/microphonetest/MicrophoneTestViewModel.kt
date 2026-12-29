@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.robsonrjunior.treinodeviolao.audio.Microphone
 import io.github.robsonrjunior.treinodeviolao.music.ChordLibrary
 import io.github.robsonrjunior.treinodeviolao.recognition.ChordEvaluator
+import io.github.robsonrjunior.treinodeviolao.recognition.ChordListener
 import io.github.robsonrjunior.treinodeviolao.recognition.ChordResult
 import io.github.robsonrjunior.treinodeviolao.recognition.ListenerEvent
 import io.github.robsonrjunior.treinodeviolao.recognition.MicrophoneTest
@@ -27,13 +28,13 @@ data class MicrophoneTestUiState(
 class MicrophoneTestViewModel(application: Application) : AndroidViewModel(application) {
     private val evaluator = ChordEvaluator(ChordLibrary.chords)
     private val mutableState = MutableStateFlow(MicrophoneTestUiState())
-    private val session = ListeningSession(Microphone(application), viewModelScope, ::handleEvent)
+    private val session = ListeningSession(Microphone(application), viewModelScope)
 
     val state: StateFlow<MicrophoneTestUiState> = mutableState.asStateFlow()
     val listeningState = session.state
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    fun startListening() = session.start()
+    fun startListening() = session.start(::ChordListener, ::handleEvent)
 
     fun stopListening() = session.stop()
 

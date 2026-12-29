@@ -17,6 +17,8 @@ class NoteStrengths(
     operator fun get(pitchClass: PitchClass): Float = values[pitchClass.ordinal]
 }
 
+class PluckedNote(val midiNote: Int, val tonalFit: Float)
+
 class NoteAnalyzer(private val sampleRate: Int) {
     private val fft = Fft(WINDOW_SIZE)
     private val window = FloatArray(WINDOW_SIZE) {
@@ -30,9 +32,7 @@ class NoteAnalyzer(private val sampleRate: Int) {
     }
 
     fun analyze(samples: FloatArray): NoteStrengths {
-        require(samples.size == WINDOW_SIZE)
-        val windowed = FloatArray(WINDOW_SIZE) { samples[it] * window[it] }
-        val spectrum = toUnitBands(fft.magnitudes(windowed))
+        val spectrum = toUnitBands(magnitudesOf(samples))
         val activations = solveActivations(spectrum)
         val strengths = FloatArray(PitchClass.entries.size)
         activations.forEachIndexed { index, activation ->
@@ -44,6 +44,26 @@ class NoteAnalyzer(private val sampleRate: Int) {
             for (index in strengths.indices) strengths[index] /= reference
         }
         return NoteStrengths(strengths, tonalFit(spectrum, activations))
+    }
+
+    fun findPluckedNote(samples: FloatArray, samplesBefore: FloatArray): PluckedNote {
+        val magnitudes = magnitudesOf(samples)
+        val magnitudesBefore = magnitudesOf(samplesBefore)
+        for (bin in magnitudes.indices) {
+            magnitudes[bin] = max(0f, magnitudes[bin] - magnitudesBefore[bin])
+        }
+        val spectrum = toUnitBands(magnitudes)
+        val activations = solveActivations(spectrum)
+        val strongest = activations.indices.maxBy { activations[it] }
+        return PluckedNote(
+            midiNote = GuitarTuning.lowestMidiNote + strongest,
+            tonalFit = tonalFit(spectrum, activations)
+        )
+    }
+
+    private fun magnitudesOf(samples: FloatArray): FloatArray {
+        require(samples.size == WINDOW_SIZE)
+        return fft.magnitudes(FloatArray(WINDOW_SIZE) { samples[it] * window[it] })
     }
 
     private fun solveActivations(spectrum: FloatArray): FloatArray {
