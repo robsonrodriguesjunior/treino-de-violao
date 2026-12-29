@@ -133,3 +133,7 @@ A origem de cada música está em [CREDITS.md](CREDITS.md).
 - Publicar o resultado medido do reconhecimento.
 - Publicar o APK na área de versões.
 - Editor de músicas, mudança de tom, capotraste e treino de troca de acordes.
+
+## Licença
+
+Código sob a licença [MIT](LICENSE).
