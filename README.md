@@ -43,7 +43,7 @@ Telas capturadas em um Motorola moto g54 5G.
 Você precisa do Android Studio e de um celular com Android 8.0 ou mais novo. Use um celular de verdade: o app depende do microfone.
 
 ```
-git clone https://github.com/robsonrodriguesjunior/treino-de-violao.git
+git clone https://github.com/robsonrjunior/treino-de-violao.git
 ```
 
 Abra a pasta no Android Studio, conecte o celular e clique em **Run**.
