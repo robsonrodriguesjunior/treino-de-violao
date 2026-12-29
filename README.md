@@ -10,11 +10,14 @@ App Android que ouve o violão pelo microfone e diz se o acorde soou certo.
 - Verificação do acorde inteiro, com indicação da nota que faltou ou sobrou.
 - Modo corda por corda, que aponta a corda solta, a casa errada ou a corda trocada.
 - Afinador com escolha automática ou manual da corda.
+- Progresso salvo no celular: um acorde fica dominado com 5 acertos seguidos em 3 dias diferentes.
 - Teste guiado do microfone: 100 tentativas certas e 20 erradas de propósito.
 
 **Músicas**
 
 - 15 músicas em domínio público, separadas em fácil, intermediário e avançado.
+- Três modos: **Assistir**, **Esperar**, que só avança quando você acerta o acorde, e **Tocar junto**, que dá nota de acordes e de ritmo no fim.
+- Recorde por música e aviso dos acordes que ainda faltam dominar.
 - Acordes por compasso, tempos, batida e aviso do próximo acorde, no ritmo do som.
 - Velocidade de 50% a 100%, repetição de trecho, violão e metrônomo que podem ser desligados.
 
@@ -28,6 +31,12 @@ O som é analisado no próprio celular. O app não grava nem envia áudio.
 4. Compara as notas encontradas com as do desenho do acorde.
 
 No modo corda por corda, o app compara o som antes e depois de cada toque. Assim, a corda nova se destaca das que ainda estão soando.
+
+### Como o Tocar junto dá a nota
+
+- **Acordes:** cada acorde da música conta como certo se ao menos uma batida dele soar certa.
+- **Ritmo:** cada batida vale se cair até 0,1 segundo antes ou depois do tempo. Batidas a mais tiram pontos.
+- **Atraso:** o app desconta o atraso constante, que pode vir do celular ou de quem toca.
 
 ## Como incluir uma música
 
@@ -58,6 +67,7 @@ A origem de cada música está em [CREDITS.md](CREDITS.md).
 
 ## Limites conhecidos
 
+- O app percebe quando você bateu, mas não se foi para baixo ou para cima.
 - O app sabe quais notas soaram, mas nem sempre em qual corda. Uma corda abafada pode passar despercebida quando a mesma nota soa em outra.
 - No B7, a corda 1 fica escondida pelo som da corda 5, então o app quase não percebe se ela falhar.
 - O resultado do teste do microfone em um celular ainda não está publicado aqui.
@@ -75,5 +85,5 @@ Para rodar os testes:
 ## Próximos passos
 
 - Publicar o resultado medido do reconhecimento.
-- Progresso por acorde e aviso dos acordes que faltam em cada música.
-- Modos "Esperar por mim" e "Tocar junto", que avaliam você durante a música.
+- Publicar o APK na área de versões.
+- Editor de músicas, mudança de tom, capotraste e treino de troca de acordes.
