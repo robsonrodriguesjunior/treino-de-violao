@@ -192,11 +192,11 @@ private fun SongDestination(
 @SuppressLint("MissingPermission")
 @Composable
 private fun TunerDestination(viewModel: TunerViewModel, onBack: () -> Unit) {
-    val state by viewModel.state.collectAsState()
+    val session by viewModel.state.collectAsState()
     val listeningState by viewModel.listeningState.collectAsState()
     BackHandler(onBack = onBack)
     TunerScreen(
-        state = state,
+        session = session,
         listeningState = listeningState,
         onStringSelected = viewModel::selectString,
         onStartListening = { viewModel.startListening() },

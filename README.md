@@ -9,7 +9,7 @@ App Android que ouve o violão pelo microfone e diz se o acorde soou certo.
 - 15 acordes com diagrama do braço, filtros por tipo e botão para ouvir como devem soar.
 - Verificação do acorde inteiro, com indicação da nota que faltou ou sobrou.
 - Modo corda por corda, que aponta a corda solta, a casa errada ou a corda trocada.
-- Afinador com escolha automática ou manual da corda.
+- Afinador com ponteiro e desenho das cordas, que marca as já afinadas; a corda é reconhecida sozinha ou escolhida na tarraxa.
 - Progresso salvo no celular: um acorde fica dominado com 5 acertos seguidos em 3 dias diferentes.
 - Teste guiado do microfone: 100 tentativas certas e 20 erradas de propósito.
 

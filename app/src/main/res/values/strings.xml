@@ -65,13 +65,16 @@
     <string name="open_tuner">Afinador</string>
     <string name="tuner_title">Afinador</string>
     <string name="tuner_automatic">Automático</string>
-    <string name="tuner_string">%1$dª %2$s</string>
+    <string name="tuner_string_number">%1$dª corda</string>
+    <string name="tuner_peg">Corda %1$d, %2$s</string>
+    <string name="tuner_peg_tuned">Corda %1$d, %2$s, afinada</string>
     <string name="tuner_waiting">Toque uma corda</string>
     <string name="tuner_hint">Toque uma corda solta de cada vez e deixe soar.</string>
     <string name="tuner_too_low">Grave demais: aperte a corda</string>
     <string name="tuner_in_tune">Afinada</string>
     <string name="tuner_too_high">Aguda demais: afrouxe a corda</string>
-    <string name="tuner_cents">Diferença de %1$d cents</string>
+    <string name="tuner_cents_below">%1$d cents abaixo</string>
+    <string name="tuner_cents_above">%1$d cents acima</string>
 
     <string name="play_chord">Ouvir o acorde</string>
     <string name="playing_chord">Tocando…</string>
