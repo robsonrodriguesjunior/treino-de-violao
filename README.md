@@ -1,29 +1,62 @@
 # Treino de Violão
 
-App Android que ouve o violão pelo microfone e diz se o acorde soou certo.
+App Android para treinar violão que ouve pelo microfone, diz se o acorde soou certo e acompanha você em 15 músicas de domínio público.
 
-## O que já funciona
+Feito em Kotlin e Jetpack Compose. O reconhecimento de som foi escrito do zero e roda no próprio celular: o app não grava nem envia áudio.
+
+| Acorde inteiro | Corda por corda | Afinador |
+| :---: | :---: | :---: |
+| <img src="docs/images/chord.png" width="250" alt="Tela do acorde Mi menor com o aviso de que ele soou certo"> | <img src="docs/images/string-by-string.png" width="250" alt="Modo corda por corda com todas as cordas do Mi menor certas"> | <img src="docs/images/tuner.png" width="250" alt="Afinador mostrando a corda Si 6 cents acima da nota"> |
+| **Lista de músicas** | **Assistir** | **Tocar junto** |
+| <img src="docs/images/songs.png" width="250" alt="Lista de músicas separadas por nível"> | <img src="docs/images/song-player.png" width="250" alt="Noite Feliz tocando no modo Assistir, com acordes, tempos e batida"> | <img src="docs/images/play-along.png" width="250" alt="Drunken Sailor no modo Tocar junto, antes de começar"> |
+
+Telas capturadas em um Motorola moto g54 5G.
+
+## Funcionalidades
 
 **Acordes**
 
 - 15 acordes com diagrama do braço, filtros por tipo e botão para ouvir como devem soar.
-- Verificação do acorde inteiro, com indicação da nota que faltou ou sobrou.
-- Modo corda por corda, que aponta a corda solta, a casa errada ou a corda trocada.
-- Afinador com ponteiro e desenho das cordas, que marca as já afinadas; a corda é reconhecida sozinha ou escolhida na tarraxa.
+- **Tocar tudo:** verifica o acorde inteiro e indica a nota que faltou ou sobrou.
+- **Corda por corda:** aponta a corda solta, a casa errada ou a corda trocada.
 - Progresso salvo no celular: um acorde fica dominado com 5 acertos seguidos em 3 dias diferentes.
-- Teste guiado do microfone: 100 tentativas certas e 20 erradas de propósito.
+
+**Afinador**
+
+- Ponteiro com a diferença em cents e desenho das cordas, que marca as já afinadas.
+- A corda é reconhecida sozinha ou escolhida na tarraxa.
 
 **Músicas**
 
-- 15 músicas em domínio público, separadas em fácil, intermediário e avançado.
+- 15 músicas em três níveis: fácil, intermediário e avançado.
 - Três modos: **Assistir**, **Esperar**, que só avança quando você acerta o acorde, e **Tocar junto**, que dá nota de acordes e de ritmo no fim.
-- Recorde por música e aviso dos acordes que ainda faltam dominar.
 - Acordes por compasso, tempos, batida e aviso do próximo acorde, no ritmo do som.
 - Velocidade de 50% a 100%, repetição de trecho, violão e metrônomo que podem ser desligados.
+- Recorde por música e aviso dos acordes que ainda faltam dominar.
 
-O som é analisado no próprio celular. O app não grava nem envia áudio.
+**Teste do microfone**
 
-## Como o reconhecimento funciona
+- Teste guiado, com 100 tentativas certas e 20 erradas de propósito, para medir o reconhecimento no seu celular.
+
+## Como rodar
+
+Você precisa do Android Studio e de um celular com Android 8.0 ou mais novo. Use um celular de verdade: o app depende do microfone.
+
+```
+git clone https://github.com/robsonrodriguesjunior/treino-de-violao.git
+```
+
+Abra a pasta no Android Studio, conecte o celular e clique em **Run**.
+
+Para rodar os testes:
+
+```
+./gradlew testDebugUnitTest
+```
+
+## Como funciona
+
+### Reconhecimento de acordes
 
 1. O app percebe a batida quando o volume sobe em relação ao som anterior e ao ruído do ambiente.
 2. Pula o ataque das cordas e analisa cerca de 0,4 segundo de som.
@@ -32,17 +65,34 @@ O som é analisado no próprio celular. O app não grava nem envia áudio.
 
 No modo corda por corda, o app compara o som antes e depois de cada toque. Assim, a corda nova se destaca das que ainda estão soando.
 
-### Como o afinador mede
+### Afinador
 
 - Aprende o ruído do ambiente e o desconta, para não confundir o zumbido da rede elétrica com uma corda.
 - Procura a nota que melhor explica os harmônicos ouvidos e mede cada um pela mudança de fase entre dois trechos do som.
 - Marca a corda como afinada quando ela fica a até 3 cents da nota.
 
-### Como o Tocar junto dá a nota
+### Nota do Tocar junto
 
 - **Acordes:** cada acorde da música conta como certo se ao menos uma batida dele soar certa.
 - **Ritmo:** cada batida vale se cair até 0,1 segundo antes ou depois do tempo. Batidas a mais tiram pontos.
 - **Atraso:** o app desconta o atraso constante, que pode vir do celular ou de quem toca.
+
+## Organização do código
+
+O código fica em `app/src/main/java/io/github/robsonrjunior/treinodeviolao`:
+
+| Pacote | O que faz |
+| --- | --- |
+| `music` | Acordes, notas e afinação do violão |
+| `audio` | Microfone, FFT, detecção de batidas, de notas e de afinação |
+| `recognition` | Compara o som ouvido com o acorde ou a corda esperada |
+| `song` | Lê as músicas e define níveis e batidas |
+| `playback` | Gera o som do violão e do metrônomo |
+| `practice` | Regras do Esperar e nota do Tocar junto |
+| `progress` | Salva acordes dominados e recordes |
+| `ui` | Telas em Jetpack Compose |
+
+Só `audio`, `playback`, `progress` e `ui` têm partes que dependem do Android. O resto é Kotlin puro, coberto por testes que rodam no computador, sem celular. Além do AndroidX e do Compose, o app não usa outras bibliotecas.
 
 ## Como incluir uma música
 
@@ -77,16 +127,6 @@ A origem de cada música está em [CREDITS.md](CREDITS.md).
 - O app sabe quais notas soaram, mas nem sempre em qual corda. Uma corda abafada pode passar despercebida quando a mesma nota soa em outra.
 - No B7, a corda 1 fica escondida pelo som da corda 5, então o app quase não percebe se ela falhar.
 - O resultado do teste do microfone em um celular ainda não está publicado aqui.
-
-## Como abrir
-
-Abra a pasta no Android Studio e rode em um celular com Android 8.0 ou mais novo.
-
-Para rodar os testes:
-
-```
-./gradlew testDebugUnitTest
-```
 
 ## Próximos passos
 
