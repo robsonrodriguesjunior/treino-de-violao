@@ -32,6 +32,12 @@ O som é analisado no próprio celular. O app não grava nem envia áudio.
 
 No modo corda por corda, o app compara o som antes e depois de cada toque. Assim, a corda nova se destaca das que ainda estão soando.
 
+### Como o afinador mede
+
+- Aprende o ruído do ambiente e o desconta, para não confundir o zumbido da rede elétrica com uma corda.
+- Procura a nota que melhor explica os harmônicos ouvidos e mede cada um pela mudança de fase entre dois trechos do som.
+- Marca a corda como afinada quando ela fica a até 3 cents da nota.
+
 ### Como o Tocar junto dá a nota
 
 - **Acordes:** cada acorde da música conta como certo se ao menos uma batida dele soar certa.

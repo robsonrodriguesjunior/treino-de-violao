@@ -14,7 +14,7 @@ data class TuningReading(val stringNumber: Int, val cents: Float) {
     }
 
     companion object {
-        const val TOLERANCE_CENTS = 5f
+        const val TOLERANCE_CENTS = 3f
         private const val CENTS_PER_OCTAVE = 1200f
 
         fun closest(frequency: Float): TuningReading =

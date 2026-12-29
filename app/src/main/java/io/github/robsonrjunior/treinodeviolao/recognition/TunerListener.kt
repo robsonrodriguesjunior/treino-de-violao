@@ -6,7 +6,8 @@ import kotlin.math.sqrt
 
 class TunerListener(sampleRate: Int) : AudioProcessor<Float> {
     private val detector = PitchDetector(sampleRate)
-    private val window = FloatArray(PitchDetector.WINDOW_SIZE)
+    private val window = FloatArray(PitchDetector.REQUIRED_SAMPLES)
+    private var receivedSamples = 0L
     private val recentFrequencies = ArrayDeque<Float>()
 
     override var level = 0f
@@ -17,8 +18,10 @@ class TunerListener(sampleRate: Int) : AudioProcessor<Float> {
     override fun process(block: FloatArray): Float? {
         window.copyInto(window, 0, block.size, window.size)
         block.copyInto(window, window.size - block.size)
-        level = sqrt(window.fold(0f) { sum, sample -> sum + sample * sample } / window.size)
-        val frequency = if (level > MIN_LEVEL) detector.detect(window) else null
+        receivedSamples += block.size
+        level = sqrt(block.fold(0f) { sum, sample -> sum + sample * sample } / block.size)
+        if (receivedSamples < window.size) return null
+        val frequency = detector.detect(window)?.takeIf { level > MIN_LEVEL }
         if (frequency == null) {
             recentFrequencies.clear()
             return null
