@@ -30,6 +30,11 @@ data class Song(
         return chordsInBar[slot * chordsInBar.size / pattern.slotsPerBar]
     }
 
+    fun chordSlots(barIndex: Int): List<Int> {
+        val slotsPerChord = pattern.slotsPerBar / bars[barIndex].chords.size
+        return bars[barIndex].chords.indices.map { it * slotsPerChord }
+    }
+
     fun nextChange(
         position: SongPosition,
         playedBars: IntRange,

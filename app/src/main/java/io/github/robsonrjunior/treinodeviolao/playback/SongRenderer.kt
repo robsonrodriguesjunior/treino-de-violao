@@ -14,6 +14,8 @@ data class PlaybackSettings(
     val isClickOn: Boolean = true
 )
 
+class ScheduledSlot(val frame: Long, val position: SongPosition)
+
 class SongRenderer(
     private val song: Song,
     private val sampleRate: Int,
@@ -21,8 +23,6 @@ class SongRenderer(
     private val startBar: Int = 0,
     private val currentSettings: () -> PlaybackSettings
 ) : SoundSource {
-    private class Marker(val frame: Long, val position: SongPosition)
-
     private class Voice(val samples: FloatArray, val startFrame: Long) {
         var stopFrame = startFrame + samples.size
             private set
@@ -33,7 +33,8 @@ class SongRenderer(
     }
 
     private val fadeFrames = sampleRate / 50
-    private val markers = ArrayDeque<Marker>()
+    private val mutableSchedule = mutableListOf<ScheduledSlot>()
+    private var playedSlotIndex = 0
     private val voices = mutableListOf<Voice>()
     private val firstClick = metronomeClick(sampleRate, isFirstBeat = true)
     private val otherClick = metronomeClick(sampleRate, isFirstBeat = false)
@@ -41,6 +42,8 @@ class SongRenderer(
     private var renderedFrames = 0L
     private var nextSlotFrame = 0.0
     private var nextPosition: SongPosition? = SongPosition(SongPosition.COUNT_IN_BAR, 0)
+
+    val schedule: List<ScheduledSlot> get() = mutableSchedule
 
     override var endFrame: Long? = null
         private set
@@ -55,8 +58,10 @@ class SongRenderer(
     }
 
     fun positionAt(frame: Long): SongPosition? {
-        while (markers.size > 1 && markers[1].frame <= frame) markers.removeFirst()
-        return markers.firstOrNull()?.takeIf { it.frame <= frame }?.position
+        while ((mutableSchedule.getOrNull(playedSlotIndex + 1)?.frame ?: Long.MAX_VALUE) <= frame) {
+            playedSlotIndex++
+        }
+        return mutableSchedule.getOrNull(playedSlotIndex)?.takeIf { it.frame <= frame }?.position
     }
 
     private fun startNextSlot() {
@@ -68,7 +73,7 @@ class SongRenderer(
             return
         }
         val settings = currentSettings()
-        markers.addLast(Marker(frame, position))
+        mutableSchedule += ScheduledSlot(frame, position)
         startClick(position, frame, settings)
         startStroke(position, frame, settings)
         nextPosition = positionAfter(position, settings)

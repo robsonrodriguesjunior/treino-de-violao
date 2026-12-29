@@ -24,7 +24,11 @@ class GuitarSynthesizer(private val sampleRate: Int) {
             }
         }
         val highest = samples.maxOf { abs(it) }
-        return FloatArray(samples.size) { samples[it] / highest * peak }
+        val fadeLength = sampleRate / 20
+        return FloatArray(samples.size) { index ->
+            val fade = minOf(1f, (samples.size - index).toFloat() / fadeLength)
+            samples[index] / highest * peak * fade
+        }
     }
 
     fun strum(chord: Chord): FloatArray = strum(notesOf(chord))
