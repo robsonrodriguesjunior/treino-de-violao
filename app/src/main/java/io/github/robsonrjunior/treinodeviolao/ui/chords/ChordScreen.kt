@@ -51,7 +51,8 @@ fun ChordScreen(
     onStopListening: () -> Unit,
     onOpenTuner: () -> Unit,
     onOpenMicrophoneTest: () -> Unit,
-    onPlayChord: () -> Unit
+    onPlayChord: () -> Unit,
+    bottomBar: @Composable () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -66,7 +67,8 @@ fun ChordScreen(
                     }
                 }
             )
-        }
+        },
+        bottomBar = bottomBar
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -226,7 +228,8 @@ private fun ChordScreenPreview() {
             onStopListening = {},
             onOpenTuner = {},
             onOpenMicrophoneTest = {},
-            onPlayChord = {}
+            onPlayChord = {},
+            bottomBar = {}
         )
     }
 }

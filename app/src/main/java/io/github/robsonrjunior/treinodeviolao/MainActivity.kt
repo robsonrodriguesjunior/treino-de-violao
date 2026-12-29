@@ -15,16 +15,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.robsonrjunior.treinodeviolao.ui.chords.ChordScreen
 import io.github.robsonrjunior.treinodeviolao.ui.chords.ChordViewModel
+import io.github.robsonrjunior.treinodeviolao.ui.components.AppNavigationBar
+import io.github.robsonrjunior.treinodeviolao.ui.components.AppSection
 import io.github.robsonrjunior.treinodeviolao.ui.microphonetest.MicrophoneTestScreen
 import io.github.robsonrjunior.treinodeviolao.ui.microphonetest.MicrophoneTestViewModel
+import io.github.robsonrjunior.treinodeviolao.ui.songs.SongActions
+import io.github.robsonrjunior.treinodeviolao.ui.songs.SongListScreen
+import io.github.robsonrjunior.treinodeviolao.ui.songs.SongScreen
+import io.github.robsonrjunior.treinodeviolao.ui.songs.SongViewModel
 import io.github.robsonrjunior.treinodeviolao.ui.theme.TreinoDeViolaoTheme
 import io.github.robsonrjunior.treinodeviolao.ui.tuner.TunerScreen
 import io.github.robsonrjunior.treinodeviolao.ui.tuner.TunerViewModel
 
-private enum class Destination { CHORDS, TUNER, MICROPHONE_TEST }
+private enum class Destination { CHORDS, TUNER, MICROPHONE_TEST, SONGS }
 
 class MainActivity : ComponentActivity() {
     private val chordViewModel: ChordViewModel by viewModels()
+    private val songViewModel: SongViewModel by viewModels()
     private val tunerViewModel: TunerViewModel by viewModels()
     private val microphoneTestViewModel: MicrophoneTestViewModel by viewModels()
 
@@ -33,7 +40,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TreinoDeViolaoTheme {
-                AppContent(chordViewModel, tunerViewModel, microphoneTestViewModel)
+                AppContent(chordViewModel, songViewModel, tunerViewModel, microphoneTestViewModel)
             }
         }
     }
@@ -41,6 +48,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         chordViewModel.stopListening()
+        songViewModel.pause()
         tunerViewModel.stopListening()
         microphoneTestViewModel.stopListening()
     }
@@ -49,6 +57,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppContent(
     chordViewModel: ChordViewModel,
+    songViewModel: SongViewModel,
     tunerViewModel: TunerViewModel,
     microphoneTestViewModel: MicrophoneTestViewModel
 ) {
@@ -63,7 +72,15 @@ private fun AppContent(
             onOpenMicrophoneTest = {
                 chordViewModel.stopListening()
                 destination = Destination.MICROPHONE_TEST
+            },
+            onOpenSongs = {
+                chordViewModel.stopListening()
+                destination = Destination.SONGS
             }
+        )
+        Destination.SONGS -> SongDestination(
+            viewModel = songViewModel,
+            onOpenChords = { destination = Destination.CHORDS }
         )
         Destination.TUNER -> TunerDestination(
             viewModel = tunerViewModel,
@@ -87,7 +104,8 @@ private fun AppContent(
 private fun ChordDestination(
     viewModel: ChordViewModel,
     onOpenTuner: () -> Unit,
-    onOpenMicrophoneTest: () -> Unit
+    onOpenMicrophoneTest: () -> Unit,
+    onOpenSongs: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
     val listeningState by viewModel.listeningState.collectAsState()
@@ -102,7 +120,47 @@ private fun ChordDestination(
         onStopListening = viewModel::stopListening,
         onOpenTuner = onOpenTuner,
         onOpenMicrophoneTest = onOpenMicrophoneTest,
-        onPlayChord = viewModel::playChord
+        onPlayChord = viewModel::playChord,
+        bottomBar = {
+            AppNavigationBar(
+                selected = AppSection.CHORDS,
+                onSelected = { if (it == AppSection.SONGS) onOpenSongs() }
+            )
+        }
+    )
+}
+
+@Composable
+private fun SongDestination(viewModel: SongViewModel, onOpenChords: () -> Unit) {
+    val state by viewModel.state.collectAsState()
+    val playback = state.playback
+    if (playback == null) {
+        BackHandler(onBack = onOpenChords)
+        SongListScreen(
+            songs = state.songs,
+            onSongSelected = viewModel::openSong,
+            bottomBar = {
+                AppNavigationBar(
+                    selected = AppSection.SONGS,
+                    onSelected = { if (it == AppSection.CHORDS) onOpenChords() }
+                )
+            }
+        )
+        return
+    }
+    BackHandler(onBack = viewModel::closeSong)
+    SongScreen(
+        state = playback,
+        actions = SongActions(
+            onPlay = viewModel::play,
+            onPause = viewModel::pause,
+            onReturnToStart = viewModel::returnToStart,
+            onSpeedChanged = viewModel::changeSpeed,
+            onPhraseSelected = viewModel::repeatPhrase,
+            onGuitarChanged = viewModel::changeGuitar,
+            onClickChanged = viewModel::changeClick,
+            onBack = viewModel::closeSong
+        )
     )
 }
 
