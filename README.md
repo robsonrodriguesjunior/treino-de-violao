@@ -121,19 +121,6 @@ O nível segue estas regras, conferidas pelos testes:
 
 A origem de cada música está em [CREDITS.md](CREDITS.md).
 
-## Limites conhecidos
-
-- O app percebe quando você bateu, mas não se foi para baixo ou para cima.
-- O app sabe quais notas soaram, mas nem sempre em qual corda. Uma corda abafada pode passar despercebida quando a mesma nota soa em outra.
-- No B7, a corda 1 fica escondida pelo som da corda 5, então o app quase não percebe se ela falhar.
-- O resultado do teste do microfone em um celular ainda não está publicado aqui.
-
-## Próximos passos
-
-- Publicar o resultado medido do reconhecimento.
-- Publicar o APK na área de versões.
-- Editor de músicas, mudança de tom, capotraste e treino de troca de acordes.
-
 ## Licença
 
 Código sob a licença [MIT](LICENSE).
