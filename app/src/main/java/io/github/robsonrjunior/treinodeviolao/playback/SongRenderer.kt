@@ -24,7 +24,12 @@ class SongRenderer(
     private class Marker(val frame: Long, val position: SongPosition)
 
     private class Voice(val samples: FloatArray, val startFrame: Long) {
-        var stopFrame = Long.MAX_VALUE
+        var stopFrame = startFrame + samples.size
+            private set
+
+        fun stopAt(frame: Long) {
+            stopFrame = min(stopFrame, frame)
+        }
     }
 
     private val fadeFrames = sampleRate / 50
@@ -45,7 +50,7 @@ class SongRenderer(
         val blockEnd = renderedFrames + block.size
         while (endFrame == null && nextSlotFrame.roundToLong() < blockEnd) startNextSlot()
         voices.forEach { mix(it, block) }
-        voices.removeAll { it.startFrame + it.samples.size <= blockEnd || it.stopFrame + fadeFrames <= blockEnd }
+        voices.removeAll { it.stopFrame + fadeFrames <= blockEnd }
         renderedFrames = blockEnd
     }
 
@@ -59,7 +64,7 @@ class SongRenderer(
         val position = nextPosition
         if (position == null) {
             endFrame = frame
-            guitarVoice?.stopFrame = frame
+            guitarVoice?.stopAt(frame)
             return
         }
         val settings = currentSettings()
@@ -80,7 +85,7 @@ class SongRenderer(
     private fun startStroke(position: SongPosition, frame: Long, settings: PlaybackSettings) {
         if (position.isCountIn) return
         if (!settings.isGuitarOn) {
-            guitarVoice?.stopFrame = min(guitarVoice?.stopFrame ?: frame, frame)
+            guitarVoice?.stopAt(frame)
             return
         }
         val direction = when (song.pattern.strokes[position.slot]) {
@@ -88,7 +93,7 @@ class SongRenderer(
             Stroke.UP -> StrumDirection.UP
             Stroke.REST -> return
         }
-        guitarVoice?.stopFrame = frame
+        guitarVoice?.stopAt(frame)
         val chord = song.chordAt(position.barIndex, position.slot)
         guitarVoice = Voice(chordSounds.strum(chord, direction), frame).also { voices += it }
     }

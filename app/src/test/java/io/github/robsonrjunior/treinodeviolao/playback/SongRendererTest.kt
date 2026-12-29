@@ -78,6 +78,23 @@ class SongRendererTest {
     }
 
     @Test
+    fun guitarKeepsRingingBetweenStrokes() {
+        settings = PlaybackSettings(isClickOn = false)
+        render(2 * framesPerBeat)
+        val firstStroke = render(framesPerBeat)
+        val loudness = firstStroke.chunked(framesPerBeat / 4) { part -> part.maxOf { abs(it) } }
+        loudness.forEach { assertTrue("$loudness", it > 0.05f) }
+    }
+
+    @Test
+    fun metronomeClickIsNotCutShort() {
+        settings = PlaybackSettings(isGuitarOn = false)
+        val click = metronomeClick(sampleRate, isFirstBeat = true)
+        val rendered = render(framesPerBeat).take(click.size)
+        assertEquals(click.toList(), rendered)
+    }
+
+    @Test
     fun fullMixNeverClips() {
         val samples = render(12 * framesPerBeat)
         assertTrue(samples.any { abs(it) > 0.1f })
