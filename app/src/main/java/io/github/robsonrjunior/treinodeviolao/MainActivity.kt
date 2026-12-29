@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import io.github.robsonrjunior.treinodeviolao.progress.ProgressRepository
 import io.github.robsonrjunior.treinodeviolao.ui.chords.ChordScreen
 import io.github.robsonrjunior.treinodeviolao.ui.chords.ChordViewModel
 import io.github.robsonrjunior.treinodeviolao.ui.components.AppNavigationBar
@@ -109,8 +110,11 @@ private fun ChordDestination(
 ) {
     val state by viewModel.state.collectAsState()
     val listeningState by viewModel.listeningState.collectAsState()
+    val progress by viewModel.progress.collectAsState()
     ChordScreen(
         state = state,
+        progress = progress,
+        today = ProgressRepository.today(),
         listeningState = listeningState,
         onFilterSelected = viewModel::selectFilter,
         onChordSelected = viewModel::selectChord,

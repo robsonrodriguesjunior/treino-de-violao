@@ -13,6 +13,7 @@ import io.github.robsonrjunior.treinodeviolao.playback.ChordSounds
 import io.github.robsonrjunior.treinodeviolao.playback.SingleSound
 import io.github.robsonrjunior.treinodeviolao.playback.Speaker
 import io.github.robsonrjunior.treinodeviolao.playback.StrumDirection
+import io.github.robsonrjunior.treinodeviolao.progressRepository
 import io.github.robsonrjunior.treinodeviolao.recognition.ChordEvaluator
 import io.github.robsonrjunior.treinodeviolao.recognition.ChordListener
 import io.github.robsonrjunior.treinodeviolao.recognition.ChordResult
@@ -52,13 +53,13 @@ data class ChordUiState(
     val mode: PracticeMode = PracticeMode.WHOLE_CHORD,
     val stringPractice: StringPractice = StringPractice(selectedChord),
     val feedback: ChordFeedback? = null,
-    val correctStreak: Int = 0,
     val isPlayingChord: Boolean = false
 ) {
     val visibleChords: List<Chord> = ChordLibrary.chords.filter(filter.matches)
 }
 
 class ChordViewModel(application: Application) : AndroidViewModel(application) {
+    private val progressRepository = application.progressRepository
     private val evaluator = ChordEvaluator(ChordLibrary.chords)
     private val mutableState = MutableStateFlow(ChordUiState())
     private val speaker = Speaker()
@@ -67,6 +68,7 @@ class ChordViewModel(application: Application) : AndroidViewModel(application) {
 
     val state: StateFlow<ChordUiState> = mutableState.asStateFlow()
     val listeningState = session.state
+    val progress = progressRepository.state
 
     fun selectFilter(filter: ChordFilter) {
         mutableState.update { current ->
@@ -81,6 +83,10 @@ class ChordViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectChord(chord: Chord) {
         mutableState.update { it.withChord(chord) }
+    }
+
+    fun openChord(chord: Chord) {
+        mutableState.update { it.copy(filter = ChordFilter.ALL).withChord(chord) }
     }
 
     fun selectMode(mode: PracticeMode) {
@@ -119,41 +125,41 @@ class ChordViewModel(application: Application) : AndroidViewModel(application) {
     private fun ChordUiState.withChord(chord: Chord): ChordUiState = copy(
         selectedChord = chord,
         stringPractice = StringPractice(chord),
-        feedback = null,
-        correctStreak = 0
+        feedback = null
     )
 
     private fun handleChordEvent(event: ListenerEvent) {
-        mutableState.update { current ->
-            if (current.isPlayingChord) return@update current
-            when (event) {
-                ListenerEvent.TooQuiet -> current.copy(feedback = ChordFeedback.TooQuiet)
-                ListenerEvent.Unclear -> current.copy(feedback = ChordFeedback.Unclear)
-                is ListenerEvent.Heard -> {
-                    val result = evaluator.evaluate(current.selectedChord, event.strengths)
-                    current.copy(
-                        feedback = ChordFeedback.Evaluated(result),
-                        correctStreak = if (result == ChordResult.Correct) current.correctStreak + 1 else 0
-                    )
-                }
+        val current = mutableState.value
+        if (current.isPlayingChord) return
+        val feedback = when (event) {
+            ListenerEvent.TooQuiet -> ChordFeedback.TooQuiet
+            ListenerEvent.Unclear -> ChordFeedback.Unclear
+            is ListenerEvent.Heard -> {
+                val result = evaluator.evaluate(current.selectedChord, event.strengths)
+                progressRepository.recordChord(current.selectedChord, result == ChordResult.Correct)
+                ChordFeedback.Evaluated(result)
             }
+        }
+        mutableState.update {
+            if (it.selectedChord == current.selectedChord) it.copy(feedback = feedback) else it
         }
     }
 
     private fun handleStringEvent(event: StringEvent) {
-        mutableState.update { current ->
-            if (current.isPlayingChord) return@update current
-            when (event) {
-                StringEvent.TooQuiet -> current.copy(feedback = ChordFeedback.TooQuiet)
-                StringEvent.Unclear -> current.copy(feedback = ChordFeedback.Unclear)
-                is StringEvent.Plucked -> {
-                    val practice = current.stringPractice.hear(event.midiNote)
-                    current.copy(
-                        stringPractice = practice,
-                        feedback = ChordFeedback.StringChecked(practice)
-                    )
-                }
-            }
+        val current = mutableState.value
+        if (current.isPlayingChord) return
+        val previousPractice = current.stringPractice
+        val practice = if (event is StringEvent.Plucked) previousPractice.hear(event.midiNote) else previousPractice
+        val feedback = when (event) {
+            StringEvent.TooQuiet -> ChordFeedback.TooQuiet
+            StringEvent.Unclear -> ChordFeedback.Unclear
+            is StringEvent.Plucked -> ChordFeedback.StringChecked(practice)
+        }
+        if (practice.isFinished && !previousPractice.isFinished) {
+            progressRepository.recordChord(practice.chord, isCorrect = true)
+        }
+        mutableState.update {
+            if (it.selectedChord == practice.chord) it.copy(stringPractice = practice, feedback = feedback) else it
         }
     }
 }

@@ -19,12 +19,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.robsonrjunior.treinodeviolao.R
 import io.github.robsonrjunior.treinodeviolao.music.Chord
-import io.github.robsonrjunior.treinodeviolao.music.PitchClass
-import io.github.robsonrjunior.treinodeviolao.music.StringPosition
 import io.github.robsonrjunior.treinodeviolao.recognition.ChordResult
 import io.github.robsonrjunior.treinodeviolao.recognition.StringCheck
 import io.github.robsonrjunior.treinodeviolao.recognition.StringPractice
 import io.github.robsonrjunior.treinodeviolao.ui.components.chordName
+import io.github.robsonrjunior.treinodeviolao.ui.components.chordResultText
 import io.github.robsonrjunior.treinodeviolao.ui.components.noteName
 import io.github.robsonrjunior.treinodeviolao.ui.components.positionDescription
 
@@ -153,37 +152,17 @@ private fun warningMessage(title: String, body: String): FeedbackMessage = Feedb
 )
 
 @Composable
-private fun evaluatedMessage(chord: Chord, result: ChordResult): FeedbackMessage = when (result) {
-    ChordResult.Correct -> successMessage(
-        title = stringResource(R.string.feedback_correct_title),
-        body = stringResource(R.string.feedback_correct_body, chordName(chord))
-    )
-    is ChordResult.MissingNote ->
-        almostMessage(R.string.feedback_missing_note, result.pitchClass, result.positionsToCheck)
-    is ChordResult.ExtraNote ->
-        almostMessage(R.string.feedback_extra_note, result.pitchClass, result.positionsToCheck)
-    is ChordResult.Wrong -> FeedbackMessage(
-        title = stringResource(R.string.feedback_wrong_title),
-        body = result.heardChord
-            ?.let { stringResource(R.string.feedback_heard_chord, chordName(it)) }
-            ?: stringResource(R.string.feedback_unknown_chord, chordName(chord)),
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer
-    )
-}
-
-@Composable
-private fun almostMessage(
-    @StringRes noteText: Int,
-    pitchClass: PitchClass,
-    positions: List<StringPosition>
-): FeedbackMessage {
-    val note = stringResource(noteText, noteName(pitchClass))
-    val body = if (positions.isEmpty()) {
-        note
-    } else {
-        val places = positions.map { positionDescription(it) }.joinToString()
-        stringResource(R.string.feedback_check_positions, note, places)
+private fun evaluatedMessage(chord: Chord, result: ChordResult): FeedbackMessage {
+    val body = chordResultText(chord, result)
+    return when (result) {
+        ChordResult.Correct -> successMessage(stringResource(R.string.feedback_correct_title), body)
+        is ChordResult.MissingNote,
+        is ChordResult.ExtraNote -> warningMessage(stringResource(R.string.feedback_almost_title), body)
+        is ChordResult.Wrong -> FeedbackMessage(
+            title = stringResource(R.string.feedback_wrong_title),
+            body = body,
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        )
     }
-    return warningMessage(stringResource(R.string.feedback_almost_title), body)
 }

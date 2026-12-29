@@ -29,11 +29,10 @@
     <string name="filter_minor">Menores</string>
     <string name="filter_seventh">Com sétima</string>
     <string name="filter_barre">Com pestana</string>
-    <plurals name="correct_streak">
-        <item quantity="one">%1$d acerto seguido</item>
-        <item quantity="many">%1$d acertos seguidos</item>
-        <item quantity="other">%1$d acertos seguidos</item>
-    </plurals>
+    <string name="progress_new">Acorde novo: ainda sem acertos</string>
+    <string name="progress_learning">Treinando: %1$d de %2$d acertos seguidos hoje, %3$d de %4$d dias</string>
+    <string name="progress_day_completed">Meta de hoje cumprida: %1$d de %2$d dias. Volte outro dia.</string>
+    <string name="progress_mastered">Acorde dominado</string>
 
     <string name="feedback_idle_title">Monte o acorde e toque</string>
     <string name="feedback_idle_body">Toque todas as cordas do desenho uma vez e deixe soar.</string>
@@ -113,6 +112,33 @@
     <string name="level_advanced_description">Usa Fá com pestana ou Si com sétima</string>
     <string name="starts_before_first_bar">A melodia começa um pouco antes do primeiro acorde, ainda na contagem.</string>
     <string name="song_summary">%1$s · %2$d/4 · %3$d BPM</string>
+    <plurals name="mastered_chords">
+        <item quantity="one">Você domina %1$d de %2$d acorde</item>
+        <item quantity="many">Você domina %1$d de %2$d acordes</item>
+        <item quantity="other">Você domina %1$d de %2$d acordes</item>
+    </plurals>
+    <string name="best_result">Recorde: %1$d%%</string>
+    <string name="train_chord">Treinar %1$s</string>
+
+    <string name="mode_watch">Assistir</string>
+    <string name="mode_wait">Esperar</string>
+    <string name="mode_play_along">Tocar junto</string>
+    <string name="mode_watch_description">A música corre e você acompanha. O microfone fica desligado.</string>
+    <string name="mode_wait_description">O app espera você acertar cada acorde. Toque uma vez por acorde, sem pressa.</string>
+    <string name="mode_play_along_description">Toque no ritmo do começo ao fim. O resultado sai no final.</string>
+    <string name="wait_play_chord">Toque %1$s</string>
+    <string name="wait_idle">Toque todas as cordas do acorde e deixe soar.</string>
+    <string name="wait_correct">Certo! Agora este.</string>
+    <string name="wait_finished_title">Você chegou ao fim!</string>
+    <string name="wait_finished_body">Quando estiver confortável, experimente o modo Tocar junto.</string>
+    <string name="skip_chord">Pular este acorde</string>
+    <string name="no_result_title">Sem resultado</string>
+    <string name="score_title">Resultado: %1$d%%</string>
+    <string name="score_details">Acordes certos: %1$d de %2$d. Ritmo: %3$d%%.</string>
+    <string name="score_record">Novo recorde!</string>
+    <string name="score_needs_full_speed">O recorde só vale a 100%% da velocidade.</string>
+    <string name="use_headphones">Só ligue os sons se estiver de fone. Sem fone, o microfone ouviria o app.</string>
+
     <string name="song_position">%1$d/4 · %2$d BPM · compasso %3$d de %4$d</string>
     <string name="beat_label">Tempo</string>
     <string name="strum_label">Batida</string>
